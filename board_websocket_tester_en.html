@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chessnut Companion · WebSocket Protocol Tester</title>
+<style>
+:root{color-scheme:light;--ink:#18293a;--muted:#52687c;--line:#dbe4e9;--blue:#126b9a;--paper:#fff;--bg:#f1f5f7;--green:#16734e;--red:#b63838}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1380px;margin:auto;padding:30px 24px 60px}header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}h1{font-size:28px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}h3{font-size:14px;margin:15px 0 8px}p{margin:8px 0}.muted,small{color:var(--muted)}a{color:var(--blue)}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.between{justify-content:space-between}.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}.columns>.card{min-width:0}.grow{flex:1;min-width:230px}label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}label.inline{flex-direction:row;align-items:center;font-size:14px}input,textarea,select,button{font:inherit}input,textarea,select{max-width:100%;padding:9px 11px;border:1px solid #acbecb;border-radius:7px;background:#fff;color:var(--ink)}input[type=checkbox]{width:17px;height:17px}input[type=color]{padding:3px;width:52px;height:39px}input[type=number]{width:110px}textarea{width:100%;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}button{border:1px solid #b8c9d4;border-radius:7px;padding:9px 13px;background:#f7fafb;color:var(--ink);cursor:pointer}button:hover:enabled{background:#e7f1f7}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #69b4dd;outline-offset:2px}.badge{padding:4px 11px;border-radius:20px;background:#e9eff3;font-size:13px;white-space:nowrap}.badge.ok{background:#e0f4e9;color:var(--green)}.badge.bad{background:#ffe5e5;color:var(--red)}#notice{min-height:24px;margin-top:12px;overflow-wrap:anywhere}.error{color:var(--red)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.stat{padding:10px 12px;background:#f4f7f9;border-radius:8px;overflow-wrap:anywhere}.stat small{display:block}.stat strong{font-size:14px;font-weight:600}pre{background:#f4f7f9;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:10px 0;max-height:240px;overflow:auto}.board-widget{width:min(100%,320px);aspect-ratio:1;border:1px solid #b4c3cc;overflow:hidden;border-radius:6px}.board-widget .cm-chessboard{display:block}.board-widget .cm-chessboard .square.white{fill:#e6edf0}.board-widget .cm-chessboard .square.black{fill:#9fb6c4}.board-widget .cm-chessboard .border{fill:#e6edf0}.board-widget .cm-chessboard .border-inner{fill:#9fb6c4;stroke:#9fb6c4;stroke-width:.7%}.board-widget .cm-chessboard .coordinates{font-family:system-ui,sans-serif}.board-widget .cm-chessboard .coordinate{font-size:7px;fill:#52687c}.board-widget .cm-chessboard .marker.marker-square{fill:#007caf;opacity:.4}.board-widget .cm-chessboard .square:focus{outline:none;stroke:#006d9d;stroke-width:3px}.fen{font:11px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;min-height:35px;margin:8px 0;color:var(--muted)}.led-layout{display:flex;gap:18px;flex-wrap:wrap}.led-layout .board-widget{width:min(260px,100%);flex-shrink:0}.led-options{flex:1;min-width:180px;display:flex;flex-direction:column;gap:10px}.warning{border-left:3px solid #cc9a2c;background:#fff7e3;padding:10px 14px;margin:12px 0;font-size:13px}.tests{padding-left:24px;font:13px/1.6 ui-monospace,monospace}.pass{color:var(--green)}.fail{color:var(--red)}.skip{color:#896218}#log{height:330px;overflow:auto;background:#132534;color:#d8e5ed;border-radius:8px;padding:10px;margin-top:12px;font:12px/1.5 ui-monospace,monospace}#log>div{padding:8px 4px;border-bottom:1px solid #2a3f50;white-space:pre-wrap;overflow-wrap:anywhere}#log .out{color:#8cd2f3}#log .err{color:#ffb5b5}details>summary{cursor:pointer;color:var(--muted)}[hidden]{display:none!important}@media(max-width:900px){.columns{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:flex-start;flex-direction:column}}@media(max-width:500px){main{padding:20px 12px}.card{padding:15px}h1{font-size:24px}}
+footer{overflow-wrap:anywhere}footer pre{max-height:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <small>CHESSNUT COMPANION / DEVELOPER TOOLS</small>
+    <h1>WebSocket Protocol Tester</h1>
+    <p class="muted">JSON v1 · 16 commands · 7 events · Standalone HTML</p>
+  </div>
+</header>
+<section class="card">
+<div class="row between"><h2>01 / Connect to Chessnut Companion</h2><span id="connection" class="badge">Disconnected</span></div>
+<p class="muted">In Chessnut Next on the Companion, open <strong>Home → WebSocket service</strong> and select <strong>Start sharing</strong>. Keep that page open. Clock buttons work without a chessboard. For positions, LEDs or piece movement, connect a compatible board before sharing.</p>
+<div class="row">
+<label class="grow">WebSocket address (IP:port also accepted)<input id="url" type="text" spellcheck="false" value="ws://192.168.1.100:8888/" aria-label="WebSocket address"></label>
+<label>Timeout (ms)<input id="timeout" type="number" min="1000" max="60000" step="1000" value="8000"></label>
+<button id="connect" class="primary">Connect</button><button id="disconnect" disabled>Disconnect</button>
+</div>
+<div id="notice" role="status" aria-live="polite">Use the address shown on your Companion. The address 127.0.0.1 works only on the Companion itself.</div>
+<div class="stats"><div class="stat"><small>This client</small><strong id="clientId">—</strong></div><div class="stat"><small>Controller</small><strong id="controllerId">—</strong></div><div class="stat"><small>Board</small><strong id="boardStatus">—</strong></div><div class="stat"><small>LED capabilities</small><strong id="ledMode">—</strong></div></div>
+<details>
+  <summary>Full board information and connection tips</summary>
+  <pre id="info">Waiting for hello / board.info</pre>
+  <p class="muted">This file includes the board, pieces and styles. The tester sends protocol requests to the selected WebSocket endpoint and keeps logs in this browser. Use a trusted local network. The Companion service uses plain WebSocket without authentication.</p>
+  <p class="muted">If your browser restricts local files, put this HTML file in its own folder and run <code>python3 -m http.server 8765 --bind 127.0.0.1</code> there. Open <code>http://127.0.0.1:8765/</code> and select the file. Allow local network access if prompted. Enter the Companion’s address above. This tester blocks connections from HTTPS pages to plain WebSocket endpoints.</p>
+</details>
+</section>
+<div class="columns">
+<section class="card"><h2>02 / Live physical position</h2>
+<div class="row"><button data-command="board.info">Get board info</button><button data-command="board.getFen">Read physical FEN</button><button data-command="board.subscribe">Subscribe to positions</button><button data-command="board.unsubscribe">Unsubscribe</button><span id="subscription" class="badge">Not subscribed</span></div>
+<div><h3>Physical board</h3><div id="physicalBoard" class="board-widget" role="img" aria-label="Physical board position"></div><div id="physicalFen" class="fen">Waiting for a physical report</div></div>
+<small id="fenMeta">sequence / boardSession / timestamp: —</small>
+<p class="muted"><small>The service page follows the physical board automatically. Subscribe to positions to keep this preview live. White is at the bottom.</small></p>
+</section>
+<section class="card"><h2>03 / Ownership and LEDs</h2>
+<div class="row"><button data-command="session.claim">Claim control</button><button data-command="session.release">Stop Move, clear LEDs and release</button></div>
+<p class="muted"><small>LED commands, Move commands and clock side switches share exclusive control. They claim it automatically when available. Other clients can still read and subscribe.</small></p>
+<div class="led-layout"><div><div id="ledBoard" class="board-widget" aria-label="Select LED squares"></div><div class="row" style="margin-top:8px"><button id="selectNone">Clear selection</button><button id="selectAll">Select all</button></div></div><div class="led-options">
+<label>LED squares (or click the board)<input id="squares" value="e2 e4" spellcheck="false"></label>
+<label>Action<select id="on"><option value="true">On</option><option value="false">Off</option></select></label>
+<label>Color<select id="colorMode"><option value="native">Native / default color</option></select></label>
+<input id="rgb" type="color" value="#ff0000" aria-label="RGB LED color" hidden>
+<label class="inline"><input id="replace" type="checkbox">replace: clear other squares</label>
+<label>Blink toggle interval (ms)<input id="interval" type="number" min="100" max="10000" step="100" value="500"></label>
+</div></div>
+<div class="row" style="margin-top:14px"><button id="setLed" data-online>led.set</button><button id="blinkLed" data-online>led.blink</button><button data-command="led.stopBlink">Stop blinking, keep steady</button><button data-command="led.clear">Clear all LEDs</button></div>
+<details><summary>Last requested state (not hardware readback)</summary><pre id="ledState">Unknown; the protocol has no LED state query</pre></details>
+</section>
+</div>
+<section class="card"><div class="row between"><h2>04 / Clock top buttons</h2><span id="clockStatus" class="badge">Waiting for device capabilities</span></div>
+<p class="muted">Left and right refer to the buttons as you face the Companion. Your client decides which side is White. Subscribe to buttons, then alternate physical presses to see events. A remote switch updates the clock state without generating a physical press.</p>
+<div class="row"><button data-command="clock.info">Get clock info</button><button data-command="clock.subscribe">Subscribe to buttons</button><button data-command="clock.unsubscribe">Unsubscribe from buttons</button><span id="clockSubscription" class="badge">Not subscribed</span></div>
+<div class="row" style="margin-top:12px"><button id="clockLeft" data-online data-clock-control>Select left</button><button id="clockRight" data-online data-clock-control>Select right</button><span id="clockSide">Last side: unknown</span></div>
+<div class="columns" style="margin-top:12px"><div><h3>Clock state / clock.state</h3><pre id="clockInfo">Waiting for hello / clock.info</pre></div><div><h3>Latest physical button / clock.button</h3><pre id="clockEvent">Waiting for button subscription; remote switching does not synthesize physical presses</pre></div></div>
+<p class="muted"><small>Only clock devices support this feature. It does not simulate long presses or releases, or set countdowns. Side controls are disabled when unsupported or disconnected.</small></p>
+</section>
+<section class="card"><div class="row between"><h2>05 / Move physical motion</h2><span id="moveStatus" class="badge">Waiting for device capabilities</span></div>
+<p class="muted">Send the target piece placement to a connected Chessnut Move. The display follows physical position reports. Check the board and target before starting motion.</p>
+<label>Target FEN (eight placement ranks; must not be empty)<textarea id="moveFen" rows="2" spellcheck="false">rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR</textarea></label>
+<div class="row" style="margin-top:10px"><label class="inline"><input id="moveStrict" type="checkbox">strictMode: Move firmware strict mode</label><label class="inline"><input id="moveReverse" type="checkbox">isReverse: rotate target placement 180°</label></div>
+<div class="row" style="margin-top:10px"><button id="moveSetFen" data-online data-move-control class="primary">Execute motion / move.setFen</button><button id="moveStop" data-online data-move-control>Stop motion / move.stop</button></div>
+<p class="muted"><small>The default target is the starting position after e2→e4; enter a target matching your physical setup. accepted means the command was sent, not that movement completed. Subscribe to board.fen and observe the board. Releasing control, disconnecting the controller or stopping the service attempts to stop motion initiated by this session.</small></p>
+<pre id="moveResult">No Move command sent yet</pre>
+</section>
+<section class="card"><h2>06 / Automated protocol tests</h2>
+<div class="warning">Run tests only when no game is in progress and control is free. Tests claim control, change LEDs on e2 and e4, and switch a connected clock to the right and then the left. The tester tries to restore the original side if known, then releases control and clears LEDs. Physical Move tests are optional and do not restore the starting position.</div>
+<label class="inline"><input id="testMove" type="checkbox">Include physical Move tests: send the target FEN above, then immediately stop without waiting for movement to complete</label>
+<div class="row"><button id="runTests" class="primary" data-online>Run protocol tests</button><span id="testSummary" role="status">Not run yet</span></div><ol id="testResults" class="tests"></ol>
+<details><summary>Scenarios to verify manually</summary><ul><li>After subscribing, lift and place pieces to verify board.fen order and positions.</li><li>Observe the Companion display, LED colors, blinking, and steady LEDs after stopping blinking.</li><li>Disconnect and reconnect the board; check board.state, old FEN removal and fresh reports.</li><li>Use two tabs; disconnect the controller and let the other client take over.</li><li>Leave the WebSocket service page and verify socket closure, stopped blinking and cleared LEDs.</li><li>Asynchronous error events require actual failures. These tests do not simulate hardware failures or flood the server.</li></ul></details>
+</section>
+<div class="columns">
+<section class="card"><h2>07 / Raw requests</h2>
+<label>JSON or any text (sent unchanged)<textarea id="raw" rows="9" spellcheck="false">{"version":1,"id":"manual-1","command":"board.info","params":{}}</textarea></label>
+<div class="row" style="margin-top:10px"><button id="sendRaw" data-online>Send raw text</button><button id="newRawId">Generate new id</button><label>Example<select id="rawExample"><option value="info">board.info</option><option value="unknown">unknown_command</option><option value="badVersion">invalid_request</option><option value="badJson">invalid_json</option></select></label></div>
+<p class="muted"><small>Enter any documented command or invalid parameters. Responses are matched by id; responses to non-object text or text without a valid id appear only in the log. A timeout does not cancel server execution.</small></p>
+<h3>Latest response</h3><pre id="lastResponse">—</pre>
+</section>
+<section class="card"><div class="row between"><h2>08 / Traffic and event log</h2><span id="logCount" class="badge">0 / 500</span></div>
+<div class="row"><button id="clearLog">Clear</button><button id="exportLog">Export JSON</button><label class="inline"><input id="autoscroll" type="checkbox" checked>Auto-scroll</label></div>
+<div id="log" aria-label="Protocol traffic log"></div>
+<p class="muted"><small>TX sent · RX received · SYS local status. Up to 500 entries are retained. Review the log before sharing it. The second test client is labeled probe.</small></p>
+</section>
+</div>
+<footer class="muted">
+  <details>
+    <summary>Board component and artwork licenses</summary>
+    <p>cm-chessboard 8.15.3 by Stefan Haack. The board code and styles are distributed under the MIT License.</p>
+    <pre>MIT License
+
+Copyright (c) 2017 Stefan Haack &lt;shaack@gmail.com&gt; (http://shaack.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    <p>Standard SVG chess pieces by Cburnett and Rfc1394, adapted by Stefan Haack for cm-chessboard. Board markers by Stefan Haack. Both sets of artwork are included unchanged from cm-chessboard under Creative Commons Attribution-ShareAlike 3.0 Unported.</p>
+    <p>Source: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard<br>
+    License: https://creativecommons.org/licenses/by-sa/3.0/</p>
+  </details>
+</footer>
+</main>
+<script id="cm-chessboard">
+var ChessnutBoard=(()=>{var L=Object.defineProperty;var V=Object.getOwnPropertyDescriptor;var Y=Object.getOwnPropertyNames;var Z=Object.prototype.hasOwnProperty;var H=(c,e)=>{for(var t in e)L(c,t,{get:e[t],enumerable:!0})},W=(c,e,t,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let r of Y(e))!Z.call(c,r)&&r!==t&&L(c,r,{get:()=>e[r],enumerable:!(s=V(e,r))||s.enumerable});return c};var X=c=>W(L({},"__esModule",{value:!0}),c);var ee={};H(ee,{BORDER_TYPE:()=>g,COLOR:()=>k,Chessboard:()=>P,MARKER_TYPE:()=>w,Markers:()=>I});var D=`.cm-chessboard .board.input-enabled .square {
+  cursor: pointer; }
+
+.cm-chessboard .coordinates, .cm-chessboard .markers-layer, .cm-chessboard .pieces-layer, .cm-chessboard .markers-top-layer {
+  pointer-events: none; }
+
+.cm-chessboard-content .list-inline {
+  padding-left: 0;
+  list-style: none; }
+
+.cm-chessboard-content .list-inline-item {
+  display: inline-block; }
+  .cm-chessboard-content .list-inline-item:not(:last-child) {
+    margin-right: 1rem; }
+
+.cm-chessboard-content .list-inline {
+  padding-left: 0;
+  list-style: none; }
+
+.cm-chessboard-content .list-inline-item {
+  display: inline-block; }
+  .cm-chessboard-content .list-inline-item:not(:last-child) {
+    margin-right: 1rem; }
+
+.cm-chessboard-accessibility.visually-hidden {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0; }
+
+.cm-chessboard-accessibility button:disabled,
+.cm-chessboard-accessibility button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none; }
+
+.cm-chessboard.default .board .square.white {
+  fill: #ecdab9; }
+
+.cm-chessboard.default .board .square.black {
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-thin .board .border {
+  stroke: #c5a076;
+  stroke-width: 0.7%;
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-none .board .border {
+  stroke: #c5a076;
+  stroke-width: 0;
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-frame .board .border {
+  fill: #ecdab9;
+  stroke: none; }
+
+.cm-chessboard.default.border-type-frame .board .border-inner {
+  fill: #c5a076;
+  stroke: #c5a076;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.default .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.default .coordinates .coordinate {
+    fill: #b5936d;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.default .coordinates .coordinate.black {
+      fill: #eeddbf; }
+    .cm-chessboard.default .coordinates .coordinate.white {
+      fill: #b5936d; }
+
+.cm-chessboard.default-contrast .board .square.white {
+  fill: #ecdab9; }
+
+.cm-chessboard.default-contrast .board .square.black {
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-thin .board .border {
+  stroke: #c5a076;
+  stroke-width: 0.7%;
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-none .board .border {
+  stroke: #c5a076;
+  stroke-width: 0;
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-frame .board .border {
+  fill: #ecdab9;
+  stroke: none; }
+
+.cm-chessboard.default-contrast.border-type-frame .board .border-inner {
+  fill: #c5a076;
+  stroke: #c5a076;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.default-contrast .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.default-contrast .coordinates .coordinate {
+    fill: #b5936d;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.default-contrast .coordinates .coordinate.black {
+      fill: #333; }
+    .cm-chessboard.default-contrast .coordinates .coordinate.white {
+      fill: #333; }
+
+.cm-chessboard.green .board .square.white {
+  fill: #E0DDCC; }
+
+.cm-chessboard.green .board .square.black {
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-thin .board .border {
+  stroke: #4c946a;
+  stroke-width: 0.7%;
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-none .board .border {
+  stroke: #4c946a;
+  stroke-width: 0;
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-frame .board .border {
+  fill: #E0DDCC;
+  stroke: none; }
+
+.cm-chessboard.green.border-type-frame .board .border-inner {
+  fill: #4c946a;
+  stroke: #4c946a;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.green .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.green .coordinates .coordinate {
+    fill: #468862;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.green .coordinates .coordinate.black {
+      fill: #e2e0d0; }
+    .cm-chessboard.green .coordinates .coordinate.white {
+      fill: #468862; }
+
+.cm-chessboard.blue .board .square.white {
+  fill: #d8ecfb; }
+
+.cm-chessboard.blue .board .square.black {
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-thin .board .border {
+  stroke: #86afcf;
+  stroke-width: 0.7%;
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-none .board .border {
+  stroke: #86afcf;
+  stroke-width: 0;
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-frame .board .border {
+  fill: #d8ecfb;
+  stroke: none; }
+
+.cm-chessboard.blue.border-type-frame .board .border-inner {
+  fill: #86afcf;
+  stroke: #86afcf;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.blue .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.blue .coordinates .coordinate {
+    fill: #7ba1be;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.blue .coordinates .coordinate.black {
+      fill: #dbeefb; }
+    .cm-chessboard.blue .coordinates .coordinate.white {
+      fill: #7ba1be; }
+
+.cm-chessboard.chess-club .board .square.white {
+  fill: #E6D3B1; }
+
+.cm-chessboard.chess-club .board .square.black {
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-thin .board .border {
+  stroke: #692e2b;
+  stroke-width: 0.7%;
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-none .board .border {
+  stroke: #692e2b;
+  stroke-width: 0;
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-frame .board .border {
+  fill: #692e2b;
+  stroke: none; }
+
+.cm-chessboard.chess-club.border-type-frame .board .border-inner {
+  fill: #AF6B3F;
+  stroke: #692e2b;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.chess-club .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.chess-club .coordinates .coordinate {
+    fill: #E6D3B1;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.chess-club .coordinates .coordinate.black {
+      fill: #E6D3B1; }
+    .cm-chessboard.chess-club .coordinates .coordinate.white {
+      fill: #AF6B3F; }
+
+.cm-chessboard.chessboard-js .board .square.white {
+  fill: #f0d9b5; }
+
+.cm-chessboard.chessboard-js .board .square.black {
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-thin .board .border {
+  stroke: #404040;
+  stroke-width: 0.7%;
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-none .board .border {
+  stroke: #404040;
+  stroke-width: 0;
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-frame .board .border {
+  fill: #f0d9b5;
+  stroke: none; }
+
+.cm-chessboard.chessboard-js.border-type-frame .board .border-inner {
+  fill: #b58863;
+  stroke: #404040;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.chessboard-js .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.chessboard-js .coordinates .coordinate {
+    fill: #404040;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.chessboard-js .coordinates .coordinate.black {
+      fill: #f0d9b5; }
+    .cm-chessboard.chessboard-js .coordinates .coordinate.white {
+      fill: #b58863; }
+
+.cm-chessboard.black-and-white .board .square.white {
+  fill: #ffffff; }
+
+.cm-chessboard.black-and-white .board .square.black {
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-thin .board .border {
+  stroke: #9c9c9c;
+  stroke-width: 0.7%;
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-none .board .border {
+  stroke: #9c9c9c;
+  stroke-width: 0;
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-frame .board .border {
+  fill: #ffffff;
+  stroke: none; }
+
+.cm-chessboard.black-and-white.border-type-frame .board .border-inner {
+  fill: #9c9c9c;
+  stroke: #9c9c9c;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.black-and-white .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.black-and-white .coordinates .coordinate {
+    fill: #909090;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.black-and-white .coordinates .coordinate.black {
+      fill: white; }
+    .cm-chessboard.black-and-white .coordinates .coordinate.white {
+      fill: #909090; }
+
+/* Keyboard focus indicator for accessibility */
+.cm-chessboard .keyboard-focus-indicator .keyboard-focus {
+  fill: none;
+  stroke: #0066cc;
+  stroke-width: 3px;
+  pointer-events: none; }
+
+.cm-chessboard .keyboard-focus-indicator .keyboard-from-square {
+  fill: rgba(0, 102, 204, 0.3);
+  stroke: #0066cc;
+  stroke-width: 2px;
+  pointer-events: none; }
+
+/* High contrast focus indicator */
+.cm-chessboard:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px; }
+
+`;var U=`.cm-chessboard .markers {
+  pointer-events: none;
+}
+.cm-chessboard .markers .marker.marker-frame {
+  stroke: black;
+  stroke-width: 1.8px;
+  opacity: 0.5;
+}
+.cm-chessboard .markers .marker.marker-frame-primary, .cm-chessboard .markers .marker.marker-frame-info {
+  stroke: blue;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-frame-danger {
+  stroke: red;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-frame-warning {
+  stroke: orange;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle {
+  stroke: black;
+  stroke-width: 3px;
+  opacity: 0.3;
+}
+.cm-chessboard .markers .marker.marker-circle-primary {
+  stroke: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-info {
+  stroke: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-info-filled {
+  stroke: blue;
+  fill: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-danger {
+  stroke: red;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-danger-filled {
+  stroke: red;
+  fill: red;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-warning {
+  stroke: orange;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-warning-filled {
+  stroke: orange;
+  fill: orange;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-success {
+  stroke: green;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-success-filled {
+  stroke: green;
+  fill: green;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-square {
+  fill: black;
+  opacity: 0.11;
+}
+.cm-chessboard .markers .marker.marker-dot {
+  fill: black;
+  opacity: 0.2;
+}
+.cm-chessboard .markers .marker.marker-bevel {
+  fill: black;
+  opacity: 0.2;
+}
+
+
+`;var G=`<?xml version="1.0" encoding="UTF-8"?><!--
+
+LICENSE
+=======
+
+Chess pieces
+~~~~~~~~~~~~
+
+The chess pieces in this sprite are copies from Wikimedia Commons
+https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard
+
+License: Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Authors:
+- https://en.wikipedia.org/wiki/User:Cburnett
+- https://en.wikipedia.org/wiki/User:Rfc1394
+
+modified by shaack (https://shaack.com) for the usage in cm-chessboard.
+https://github.com/shaack/cm-chessboard
+
+-->
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cm-chessboard pieces and markers sprite</title>
+    <desc>Chess pieces and markers for the cm-chessboard (https://shaack.com/projekte/cm-chessboard/).</desc>
+
+    <g id="wk" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <line x1="15" y1="4.96764706" x2="15" y2="0" id="Shape"/>
+        <line x1="12.8571429" y1="1.76470588" x2="17.1428571" y2="1.76470588" id="Shape"/>
+        <path d="M17.5714286,7.5 C17.5714286,7.5 16.7142857,5.29411765 15,5.29411765 C13.2857143,5.29411765 12.4285714,7.5 12.4285714,7.5 C11.1428571,10.1470588 15,16.7647059 15,16.7647059 C15,16.7647059 18.8571429,10.1470588 17.5714286,7.5 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,30.4411765 18.8571429,30.4411765 23.5714286,27.3529412 L23.5714286,21.1764706 C23.5714286,21.1764706 31.2857143,17.2058824 28.7142857,11.9117647 C25.2857143,6.17647059 17.1428571,8.82352941 15,15.4411765 L15,18.5294118 L15,15.4411765 C12,8.82352941 3.85714286,6.17647059 1.28571429,11.9117647 C-1.28571429,17.2058824 5.57142857,20.7352941 5.57142857,20.7352941 L5.57142857,27.3529412 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M5.57142857,21.1764706 C10.2857143,18.5294118 18.8571429,18.5294118 23.5714286,21.1764706" id="Shape"
+              fill-opacity="0" fill="#000000"/>
+        <path d="M5.57142857,24.2647059 C10.2857143,21.6176471 18.8571429,21.6176471 23.5714286,24.2647059" id="Shape"
+              fill-opacity="0" fill="#000000" stroke-linecap="square"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,24.7058824 18.8571429,24.7058824 23.5714286,27.3529412" id="Shape"
+              fill-opacity="0" fill="#000000"/>
+    </g>
+    <g id="wq" stroke-linecap="round" stroke-linejoin="round" transform="translate(4.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <path d="M3.45945946,6.2 C3.45945946,7.17833299 2.68503308,7.97142857 1.72972973,7.97142857 C0.774426379,7.97142857 0,7.17833299 0,6.2 C0,5.22166701 0.774426379,4.42857143 1.72972973,4.42857143 C2.68503308,4.42857143 3.45945946,5.22166701 3.45945946,6.2 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M17.7297297,2.21428571 C17.7297297,3.1926187 16.9553034,3.98571429 16,3.98571429 C15.0446966,3.98571429 14.2702703,3.1926187 14.2702703,2.21428571 C14.2702703,1.23595273 15.0446966,0.442857143 16,0.442857143 C16.9553034,0.442857143 17.7297297,1.23595273 17.7297297,2.21428571 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M32,6.2 C32,7.17833299 31.2255736,7.97142857 30.2702703,7.97142857 C29.3149669,7.97142857 28.5405405,7.17833299 28.5405405,6.2 C28.5405405,5.22166701 29.3149669,4.42857143 30.2702703,4.42857143 C31.2255736,4.42857143 32,5.22166701 32,6.2 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M10.3783784,3.1 C10.3783784,4.07833299 9.603952,4.87142857 8.64864865,4.87142857 C7.6933453,4.87142857 6.91891892,4.07833299 6.91891892,3.1 C6.91891892,2.12166701 7.6933453,1.32857143 8.64864865,1.32857143 C9.603952,1.32857143 10.3783784,2.12166701 10.3783784,3.1 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M25.0810811,3.54285714 C25.0810811,4.52119013 24.3066547,5.31428571 23.3513514,5.31428571 C22.396048,5.31428571 21.6216216,4.52119013 21.6216216,3.54285714 C21.6216216,2.56452416 22.396048,1.77142857 23.3513514,1.77142857 C24.3066547,1.77142857 25.0810811,2.56452416 25.0810811,3.54285714 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M4.32432432,18.6 C11.6756757,17.2714286 22.4864865,17.2714286 27.6756757,18.6 L29.4054054,7.97142857 L23.3513514,17.7142857 L23.3513514,5.31428571 L18.5945946,17.2714286 L16,3.98571429 L13.4054054,17.2714286 L8.64864865,4.87142857 L8.64864865,17.7142857 L2.59459459,7.97142857 L4.32432432,18.6 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M4.32432432,18.6 C4.32432432,20.3714286 5.62162162,20.3714286 6.48648649,22.1428571 C7.35135135,23.4714286 7.35135135,23.0285714 6.91891892,25.2428571 C5.62162162,26.1285714 5.62162162,27.4571429 5.62162162,27.4571429 C4.32432432,28.7857143 6.05405405,29.6714286 6.05405405,29.6714286 C11.6756757,30.5571429 20.3243243,30.5571429 25.9459459,29.6714286 C25.9459459,29.6714286 27.2432432,28.7857143 25.9459459,27.4571429 C25.9459459,27.4571429 26.3783784,26.1285714 25.0810811,25.2428571 C24.6486486,23.0285714 24.6486486,23.4714286 25.5135135,22.1428571 C26.3783784,20.3714286 27.6756757,20.3714286 27.6756757,18.6 C20.3243243,17.2714286 11.6756757,17.2714286 4.32432432,18.6 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M6.48648649,22.1428571 C9.51351351,21.2571429 22.4864865,21.2571429 25.5135135,22.1428571" id="Shape"/>
+        <path d="M6.91891892,25.2428571 C12.1081081,24.3571429 19.8918919,24.3571429 25.0810811,25.2428571" id="Shape"/>
+    </g>
+    <g id="wb" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <g id="Group" fill="#FFFFFF">
+            <path d="M2.54545455,27.3529412 C5.42181818,26.4970588 11.1236364,27.7323529 14,25.5882353 C16.8763636,27.7323529 22.5781818,26.4970588 25.4545455,27.3529412 C25.4545455,27.3529412 26.8545455,27.8294118 28,29.1176471 C27.4230303,29.9735294 26.6,29.9911765 25.4545455,29.5588235 C22.5781818,28.7029412 16.8763636,29.9647059 14,28.6764706 C11.1236364,29.9647059 5.42181818,28.7029412 2.54545455,29.5588235 C1.39660606,29.9911765 0.574424242,29.9735294 0,29.1176471 C1.14884848,27.4058824 2.54545455,27.3529412 2.54545455,27.3529412 Z"
+                  id="Shape"/>
+            <path d="M7.63636364,23.8235294 C9.75757576,26.0294118 18.2424242,26.0294118 20.3636364,23.8235294 C20.7878788,22.5 20.3636364,22.0588235 20.3636364,22.0588235 C20.3636364,19.8529412 18.2424242,18.5294118 18.2424242,18.5294118 C22.9090909,17.2058824 23.3333333,8.38235294 14,4.85294118 C4.66666667,8.38235294 5.09090909,17.2058824 9.75757576,18.5294118 C9.75757576,18.5294118 7.63636364,19.8529412 7.63636364,22.0588235 C7.63636364,22.0588235 7.21212121,22.5 7.63636364,23.8235294 Z"
+                  id="Shape"/>
+            <path d="M16.1212121,2.64705882 C16.1212121,3.86533401 15.1715131,4.85294118 14,4.85294118 C12.8284869,4.85294118 11.8787879,3.86533401 11.8787879,2.64705882 C11.8787879,1.42878364 12.8284869,0.441176471 14,0.441176471 C15.1715131,0.441176471 16.1212121,1.42878364 16.1212121,2.64705882 Z"
+                  id="Shape"/>
+        </g>
+        <path d="M9.75757576,18.5294118 L18.2424242,18.5294118 M7.63636364,22.0588235 L20.3636364,22.0588235 M14,9.26470588 L14,13.6764706 M11.8787879,11.4705882 L16.1212121,11.4705882"
+              id="Shape"/>
+    </g>
+    <g id="wn" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 6.000000)"
+       stroke="#000000">
+        <path d="M13.5757576,2.625 C22.4848485,3.5 27.5757576,9.625 27.1515152,28 L7.63636364,28 C7.63636364,20.125 16.1212121,22.3125 14.4242424,9.625"
+              id="Shape" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M15.2727273,9.625 C15.5951515,12.17125 10.5636364,16.07375 8.48484848,17.5 C5.93939394,19.25 6.09212121,21.2975 4.24242424,21 C3.35830303,20.1775 5.43878788,18.34 4.24242424,18.375 C3.39393939,18.375 4.40363636,19.45125 3.39393939,20.125 C2.54545455,20.125 -0.00254545455,21 -1.90580876e-06,16.625 C-1.90580876e-06,14.875 5.09090909,6.125 5.09090909,6.125 C5.09090909,6.125 6.69454545,4.4625 6.78787879,3.0625 C6.16848485,2.19275 6.36363636,1.3125 6.36363636,0.4375 C7.21212121,-0.4375 8.90909091,2.625 8.90909091,2.625 L10.6060606,2.625 C10.6060606,2.625 11.2678788,0.882 12.7272727,0 C13.5757576,0 13.5757576,2.625 13.5757576,2.625"
+              id="Shape" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M2.96969697,16.1875 C2.96969697,16.4291246 2.77975717,16.625 2.54545455,16.625 C2.31115192,16.625 2.12121212,16.4291246 2.12121212,16.1875 C2.12121212,15.9458754 2.31115192,15.75 2.54545455,15.75 C2.77975717,15.75 2.96969697,15.9458754 2.96969697,16.1875 Z"
+              id="Shape" stroke-width="1.5" fill="#000000"/>
+        <path d="M7.6363543,7.4375 C7.6363543,8.16235779 7.44641868,8.74997112 7.21212121,8.74997112 C6.97782375,8.74997112 6.78788812,8.16235779 6.78788812,7.4375 C6.78788812,6.71264221 6.97782375,6.12502888 7.21212121,6.12502888 C7.44641868,6.12502888 7.6363543,6.71264221 7.6363543,7.4375 L7.6363543,7.4375 Z"
+              id="Shape" stroke-width="1.499967" fill="#000000"
+              transform="translate(7.212121, 7.437500) rotate(30.000728) translate(-7.212121, -7.437500) "/>
+    </g>
+    <g id="wr" stroke-linecap="round" stroke-linejoin="round" transform="translate(9.000000, 8.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <polygon id="Shape" fill="#FFFFFF" points="0 26 22 26 22 23.4 0 23.4"/>
+        <polygon id="Shape" fill="#FFFFFF"
+                 points="2.44444444 23.4 2.44444444 19.9333333 19.5555556 19.9333333 19.5555556 23.4"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="1.62962963 4.33333333 1.62962963 0 4.88888889 0 4.88888889 1.73333333 8.96296296 1.73333333 8.96296296 0 13.037037 0 13.037037 1.73333333 17.1111111 1.73333333 17.1111111 0 20.3703704 0 20.3703704 4.33333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="20.3703704 4.33333333 17.9259259 6.93333333 4.07407407 6.93333333 1.62962963 4.33333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="17.9259259 6.93333333 17.9259259 17.7666667 4.07407407 17.7666667 4.07407407 6.93333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="17.9259259 17.7666667 19.1481481 19.9333333 2.85185185 19.9333333 4.07407407 17.7666667"/>
+        <line x1="1.62962963" y1="4.33333333" x2="20.3703704" y2="4.33333333" id="Shape"/>
+    </g>
+    <g id="wp" transform="translate(10.000000, 9.000000)" fill="#FFFFFF" stroke="#000000" stroke-linecap="round"
+       stroke-width="1.5">
+        <path d="M10,0 C8.15833333,0 6.66666667,1.50129032 6.66666667,3.35483871 C6.66666667,4.10129032 6.90833333,4.78903226 7.31666667,5.35096774 C5.69166667,6.29032258 4.58333333,8.04322581 4.58333333,10.0645161 C4.58333333,11.7670968 5.36666667,13.2851613 6.59166667,14.2832258 C4.09166667,15.1722581 0.416666667,18.9380645 0.416666667,25.5806452 L19.5833333,25.5806452 C19.5833333,18.9380645 15.9083333,15.1722581 13.4083333,14.2832258 C14.6333333,13.2851613 15.4166667,11.7670968 15.4166667,10.0645161 C15.4166667,8.04322581 14.3083333,6.29032258 12.6833333,5.35096774 C13.0916667,4.78903226 13.3333333,4.10129032 13.3333333,3.35483871 C13.3333333,1.50129032 11.8416667,0 10,0 Z"
+              id="Shape"/>
+    </g>
+    <g id="bk" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.000000, 5.000000)"
+       stroke-width="1.5">
+        <line x1="15" y1="4.96764706" x2="15" y2="0" id="Shape" stroke="#000000"/>
+        <path d="M15,16.7647059 C15,16.7647059 18.8571429,10.1470588 17.5714286,7.5 C17.5714286,7.5 16.7142857,5.29411765 15,5.29411765 C13.2857143,5.29411765 12.4285714,7.5 12.4285714,7.5 C11.1428571,10.1470588 15,16.7647059 15,16.7647059"
+              id="Shape" stroke="#000000" fill="#000000"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,30.4411765 18.8571429,30.4411765 23.5714286,27.3529412 L23.5714286,21.1764706 C23.5714286,21.1764706 31.2857143,17.2058824 28.7142857,11.9117647 C25.2857143,6.17647059 17.1428571,8.82352941 15,15.4411765 L15,18.5294118 L15,15.4411765 C12,8.82352941 3.85714286,6.17647059 1.28571429,11.9117647 C-1.28571429,17.2058824 5.57142857,20.7352941 5.57142857,20.7352941 L5.57142857,27.3529412 Z"
+              id="Shape" stroke="#000000" fill="#000000"/>
+        <line x1="12.8571429" y1="1.76470588" x2="17.1428571" y2="1.76470588" id="Shape" stroke="#000000"/>
+        <path d="M23.1428571,20.7352941 C23.1428571,20.7352941 30.4285714,17.2058824 28.3114286,12.2205882 C24.9857143,7.05882353 17.1428571,10.5882353 15,16.3235294 L15.0085714,18.1764706 L15,16.3235294 C12.8571429,10.5882353 4.20514286,7.05882353 1.71171429,12.2205882 C-0.428571429,17.2058824 5.87142857,20.1617647 5.87142857,20.1617647"
+              id="Shape" stroke="#FFFFFF"/>
+        <path d="M5.57142857,21.1764706 C10.2857143,18.5294118 18.8571429,18.5294118 23.5714286,21.1764706 M5.57142857,24.2647059 C10.2857143,21.6176471 18.8571429,21.6176471 23.5714286,24.2647059 M5.57142857,27.3529412 C10.2857143,24.7058824 18.8571429,24.7058824 23.5714286,27.3529412"
+              id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bq" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.000000, 4.000000)">
+        <g id="Group" fill="#000000">
+            <ellipse id="Oval" cx="2.61538462" cy="6.22222222" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="9.58974359" cy="3.55555556" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="17" cy="2.66666667" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="24.4102564" cy="3.55555556" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="31.3846154" cy="6.22222222" rx="2.3974359" ry="2.44444444"/>
+        </g>
+        <path d="M5.23076923,18.6666667 C12.6410256,17.3333333 23.5384615,17.3333333 28.7692308,18.6666667 L30.9487179,7.55555556 L24.4102564,17.7777778 L24.1487179,5.24444444 L19.6153846,17.3333333 L17,4.44444444 L14.3846154,17.3333333 L9.85128205,5.24444444 L9.58974359,17.7777778 L3.05128205,7.55555556 L5.23076923,18.6666667 Z"
+              id="crown" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M5.23076923,18.6666667 C5.23076923,20.4444444 6.53846154,20.4444444 7.41025641,22.2222222 C8.28205128,23.5555556 8.28205128,23.1111111 7.84615385,25.3333333 C6.53846154,26.2222222 6.53846154,27.5555556 6.53846154,27.5555556 C5.23076923,28.8888889 6.97435897,29.7777778 6.97435897,29.7777778 C12.6410256,30.6666667 21.3589744,30.6666667 27.025641,29.7777778 C27.025641,29.7777778 28.3333333,28.8888889 27.025641,27.5555556 C27.025641,27.5555556 27.4615385,26.2222222 26.1538462,25.3333333 C25.7179487,23.1111111 25.7179487,23.5555556 26.5897436,22.2222222 C27.4615385,20.4444444 28.7692308,20.4444444 28.7692308,18.6666667 C21.3589744,17.3333333 12.6410256,17.3333333 5.23076923,18.6666667 Z"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M6.97435897,29.7777778 C13.4672777,32.080866 20.5327223,32.080866 27.025641,29.7777778" id="Shape"
+              stroke="#000000" stroke-width="1.5"/>
+        <path d="M6.97435897,21.3333333 C13.4672777,19.0302452 20.5327223,19.0302452 27.025641,21.3333333" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+        <line x1="8.28205128" y1="23.5555556" x2="25.7179487" y2="23.5555556" id="Shape" stroke="#FFFFFF"
+              stroke-width="1.5"/>
+        <path d="M7.41025641,26.2222222 C13.6372326,28.3241535 20.3627674,28.3241535 26.5897436,26.2222222" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M6.53846154,28.8888889 C13.2948481,31.4031829 20.7051519,31.4031829 27.4615385,28.8888889" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+    </g>
+    <g id="bb" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 5.000000)"
+       stroke-width="1.5">
+        <g id="Group" fill="#000000" stroke="#000000">
+            <path d="M2.54545455,27.3529412 C5.42181818,26.4970588 11.1236364,27.7323529 14,25.5882353 C16.8763636,27.7323529 22.5781818,26.4970588 25.4545455,27.3529412 C25.4545455,27.3529412 26.8545455,27.8294118 28,29.1176471 C27.4230303,29.9735294 26.6,29.9911765 25.4545455,29.5588235 C22.5781818,28.7029412 16.8763636,29.9647059 14,28.6764706 C11.1236364,29.9647059 5.42181818,28.7029412 2.54545455,29.5588235 C1.39660606,29.9911765 0.574424242,29.9735294 0,29.1176471 C1.14884848,27.4058824 2.54545455,27.3529412 2.54545455,27.3529412 Z"
+                  id="Shape"/>
+            <path d="M7.63636364,23.8235294 C9.75757576,26.0294118 18.2424242,26.0294118 20.3636364,23.8235294 C20.7878788,22.5 20.3636364,22.0588235 20.3636364,22.0588235 C20.3636364,19.8529412 18.2424242,18.5294118 18.2424242,18.5294118 C22.9090909,17.2058824 23.3333333,8.38235294 14,4.85294118 C4.66666667,8.38235294 5.09090909,17.2058824 9.75757576,18.5294118 C9.75757576,18.5294118 7.63636364,19.8529412 7.63636364,22.0588235 C7.63636364,22.0588235 7.21212121,22.5 7.63636364,23.8235294 Z"
+                  id="Shape"/>
+            <path d="M16.1212121,2.64705882 C16.1212121,3.86533401 15.1715131,4.85294118 14,4.85294118 C12.8284869,4.85294118 11.8787879,3.86533401 11.8787879,2.64705882 C11.8787879,1.42878364 12.8284869,0.441176471 14,0.441176471 C15.1715131,0.441176471 16.1212121,1.42878364 16.1212121,2.64705882 Z"
+                  id="Shape"/>
+        </g>
+        <path d="M9.75757576,18.5294118 L18.2424242,18.5294118 M7.63636364,22.0588235 L20.3636364,22.0588235 M14,9.26470588 L14,13.6764706 M11.8787879,11.4705882 L16.1212121,11.4705882"
+              id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bn" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 6.000000)">
+        <path d="M13.5757576,2.63636364 C22.4848485,3.51515152 27.5757576,9.66666667 27.1515152,28.1212121 L7.63636364,28.1212121 C7.63636364,20.2121212 16.1212121,22.4090909 14.4242424,9.66666667"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M15.2727273,9.66666667 C15.5951515,12.2239394 10.5636364,16.1433333 8.48484848,17.5757576 C5.93939394,19.3333333 6.09212121,21.389697 4.24242424,21.0909091 C3.35830303,20.2648485 5.43878788,18.4193939 4.24242424,18.4545455 C3.39393939,18.4545455 4.40363636,19.5354545 3.39393939,20.2121212 C2.54545455,20.2121212 -0.00254545455,21.0909091 -1.90580876e-06,16.6969697 C-1.90580876e-06,14.9393939 5.09090909,6.15151515 5.09090909,6.15151515 C5.09090909,6.15151515 6.69454545,4.48181818 6.78787879,3.07575758 C6.16848485,2.20224242 6.36363636,1.31818182 6.36363636,0.439393939 C7.21212121,-0.439393939 8.90909091,2.63636364 8.90909091,2.63636364 L10.6060606,2.63636364 C10.6060606,2.63636364 11.2678788,0.885818182 12.7272727,0 C13.5757576,0 13.5757576,2.63636364 13.5757576,2.63636364"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M2.96969697,16.2575758 C2.96969697,16.5002463 2.77975717,16.6969697 2.54545455,16.6969697 C2.31115192,16.6969697 2.12121212,16.5002463 2.12121212,16.2575758 C2.12121212,16.0149052 2.31115192,15.8181818 2.54545455,15.8181818 C2.77975717,15.8181818 2.96969697,16.0149052 2.96969697,16.2575758 Z"
+              id="Shape" stroke="#FFFFFF" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M7.6363543,7.46969697 C7.6363543,8.19769267 7.44641868,8.78784979 7.21212121,8.78784979 C6.97782375,8.78784979 6.78788812,8.19769267 6.78788812,7.46969697 C6.78788812,6.74170127 6.97782375,6.15154415 7.21212121,6.15154415 C7.44641868,6.15154415 7.6363543,6.74170127 7.6363543,7.46969697 L7.6363543,7.46969697 Z"
+              id="Shape" stroke="#FFFFFF" stroke-width="1.499967" fill="#FFFFFF"
+              transform="translate(7.212121, 7.469697) rotate(30.000728) translate(-7.212121, -7.469697) "/>
+        <path d="M15.7393939,2.98787879 L15.3575758,4.26212121 L15.7818182,4.39393939 C18.4545455,5.27272727 20.5757576,6.58212121 22.4848485,10.3257576 C24.3939394,14.0693939 25.2424242,19.3860606 24.8181818,28.1212121 L24.7757576,28.5606061 L26.6848485,28.5606061 L26.7272727,28.1212121 C27.1515152,19.2806061 25.9806061,13.3136364 23.969697,9.36787879 C21.9587879,5.42212121 19.0569697,3.53272727 16.1721212,3.07575758 L15.7393939,2.98787879 Z"
+              id="Shape" fill="#FFFFFF"/>
+    </g>
+    <g id="br" stroke-linecap="round" stroke-linejoin="round" transform="translate(9.000000, 8.000000)">
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000" points="0 26 22 26 22 23.4 0 23.4"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="2.85185185 19.9333333 4.07407407 17.7666667 17.9259259 17.7666667 19.1481481 19.9333333"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="2.44444444 23.4 2.44444444 19.9333333 19.5555556 19.9333333 19.5555556 23.4"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="4.07407407 17.7666667 4.07407407 6.5 17.9259259 6.5 17.9259259 17.7666667"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="4.07407407 6.5 1.62962963 4.33333333 20.3703704 4.33333333 17.9259259 6.5"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="1.62962963 4.33333333 1.62962963 0 4.88888889 0 4.88888889 1.73333333 8.96296296 1.73333333 8.96296296 0 13.037037 0 13.037037 1.73333333 17.1111111 1.73333333 17.1111111 0 20.3703704 0 20.3703704 4.33333333"/>
+        <polyline id="Shape" stroke="#FFFFFF"
+                  points="2.44444444 22.9666667 19.5555556 22.9666667 19.5555556 22.9666667"/>
+        <line x1="3.25925926" y1="19.5" x2="18.7407407" y2="19.5" id="Shape" stroke="#FFFFFF"/>
+        <line x1="4.07407407" y1="17.7666667" x2="17.9259259" y2="17.7666667" id="Shape" stroke="#FFFFFF"/>
+        <line x1="4.07407407" y1="6.5" x2="17.9259259" y2="6.5" id="Shape" stroke="#FFFFFF"/>
+        <line x1="1.62962963" y1="4.33333333" x2="20.3703704" y2="4.33333333" id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bp" transform="translate(10.000000, 8.000000)" fill="#000000" stroke="#000000" stroke-linecap="round"
+       stroke-width="1.5">
+        <path d="M10,0 C8.15833333,0 6.66666667,1.50129032 6.66666667,3.35483871 C6.66666667,4.10129032 6.90833333,4.78903226 7.31666667,5.35096774 C5.69166667,6.29032258 4.58333333,8.04322581 4.58333333,10.0645161 C4.58333333,11.7670968 5.36666667,13.2851613 6.59166667,14.2832258 C4.09166667,15.1722581 0.416666667,18.9380645 0.416666667,25.5806452 L19.5833333,25.5806452 C19.5833333,18.9380645 15.9083333,15.1722581 13.4083333,14.2832258 C14.6333333,13.2851613 15.4166667,11.7670968 15.4166667,10.0645161 C15.4166667,8.04322581 14.3083333,6.29032258 12.6833333,5.35096774 C13.0916667,4.78903226 13.3333333,4.10129032 13.3333333,3.35483871 C13.3333333,1.50129032 11.8416667,0 10,0 Z"
+              id="Shape"/>
+    </g>
+</svg>
+`;var B=`<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+License: Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Author: shaack (https://shaack.com)
+-->
+
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cm-chessboard markers</title>
+    <desc>Markers for cm-chessboard (https://shaack.com/projekte/cm-chessboard/)</desc>
+    <g id="markerFrame" transform="translate(2.000000, 2.000000)" fill="#000000" fill-opacity="0">
+        <path d="M2.66453526e-15,10.5882353 L2.66453526e-15,2.11764706 C2.66453526e-15,1.41176471 0.176470588,0.882352941 0.529411765,0.529411765 C0.882352941,0.176470588 1.41176471,-2.84217094e-14 2.11764706,-2.84217094e-14 L10.5882353,-2.84217094e-14" id="Path"/>
+        <path d="M25.4117647,36 L25.4117647,27.5294118 C25.4117647,26.8235294 25.5882353,26.2941176 25.9411765,25.9411765 C26.2941176,25.5882353 26.8235294,25.4117647 27.5294118,25.4117647 L36,25.4117647" id="Path" transform="translate(30.705882, 30.705882) rotate(-180.000000) translate(-30.705882, -30.705882) "/>
+        <path d="M0,36 L0,27.5294118 C0,26.8235294 0.176470588,26.2941176 0.529411765,25.9411765 C0.882352941,25.5882353 1.41176471,25.4117647 2.11764706,25.4117647 L10.5882353,25.4117647" id="Path" transform="translate(5.294118, 30.705882) rotate(-90.000000) translate(-5.294118, -30.705882) "/>
+        <path d="M25.4117647,10.5882353 L25.4117647,2.11764706 C25.4117647,1.41176471 25.5882353,0.882352941 25.9411765,0.529411765 C26.2941176,0.176470588 26.8235294,0 27.5294118,0 L36,0" id="Path" transform="translate(30.705882, 5.294118) rotate(-270.000000) translate(-30.705882, -5.294118) "/>
+    </g>
+    <g id="markerCircle" fill="#000000" fill-opacity="0">
+        <circle cx="20" cy="20" r="18"/>
+    </g>
+    <g id="markerCircleFilled">
+        <circle cx="20" cy="20" r="18"/>
+    </g>
+    <g id="markerDot">
+        <circle cx="20" cy="20" r="7"/>
+    </g>
+    <g id="markerBevel">
+        <path d="M-1.77635684e-15,8.8817842e-16 L9,8.8817842e-16 C7.43502116,0.842866191 5.49543951,2.27321471 3.86541703,3.91660579 C2.21006344,5.58553575 0.86967521,7.47275765 -1.77635684e-15,9 L-1.77635684e-15,8.8817842e-16 Z"/>
+        <path d="M30.9995741,0.000425886354 L40.0194705,0.000425886354 C38.4510319,0.843292078 36.5071624,2.2736406 34.8735365,3.91703168 C33.2145234,5.58596164 31.8711719,7.47318354 30.9995741,9.00042589 L30.9995741,0.000425886354 Z" transform="translate(35.509522, 4.500426) rotate(-270.000000) translate(-35.509522, -4.500426) "/>
+        <path d="M30.9995741,31.0004259 L40.0194705,31.0004259 C38.4510319,31.8432921 36.5071624,33.2736406 34.8735365,34.9170317 C33.2145234,36.5859616 31.8711719,38.4731835 30.9995741,40.0004259 L30.9995741,31.0004259 Z" transform="translate(35.509522, 35.500426) rotate(-180.000000) translate(-35.509522, -35.500426) "/>
+        <path d="M-0.000425886354,31.0004259 L9.01947047,31.0004259 C7.45103192,31.8432921 5.50716243,33.2736406 3.87353645,34.9170317 C2.21452335,36.5859616 0.87117192,38.4731835 -0.000425886354,40.0004259 L-0.000425886354,31.0004259 Z" transform="translate(4.509522, 35.500426) rotate(-90.000000) translate(-4.509522, -35.500426) "/>
+    </g>
+    <g id="markerSquare">
+        <rect x="0" y="0" width="40" height="40"/>
+    </g>
+</svg>
+`;var S={start:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",empty:"8/8/8/8/8/8/8/8"},p=class c{constructor(e=S.empty){this.squares=new Array(64).fill(null),this.setFen(e)}setFen(e=S.empty){let t=e.replace(/^\s*/,"").replace(/\s*$/,"").split(/\/|\s/);for(let s=0;s<8;s++){let r=t[7-s].replace(/\d/g,i=>{let o=parseInt(i),n="";for(let l=0;l<o;l++)n+="-";return n});for(let i=0;i<8;i++){let o=r.substring(i,i+1),n=null;o!=="-"&&(o.toUpperCase()===o?n=`w${o.toLowerCase()}`:n=`b${o}`),this.squares[s*8+i]=n}}}getFen(){let e=new Array(8).fill("");for(let t=0;t<8;t++){let s=0;for(let r=0;r<8;r++){let i=this.squares[t*8+r];if(!i)s++;else{s>0&&(e[7-t]+=s,s=0);let o=i.substring(0,1),n=i.substring(1,2);o==="w"?e[7-t]+=n.toUpperCase():e[7-t]+=n}}s>0&&(e[7-t]+=s,s=0)}return e.join("/")}getPieces(e=void 0,t=void 0,s=["k","q","r","b","n","p"]){let r=[],i=(o,n)=>s.indexOf(o.name)-s.indexOf(n.name);for(let o=0;o<64;o++){let n=this.squares[o];if(n){let l=n.charAt(1),m=n.charAt(0),v=c.indexToSquare(o);if(t&&t!==l||e&&e!==m)continue;r.push({name:l,type:l,color:m,position:v,square:v})}}return s&&r.sort(i),r}movePiece(e,t){if(!this.squares[c.squareToIndex(e)]){console.warn("no piece on",e);return}this.squares[c.squareToIndex(t)]=this.squares[c.squareToIndex(e)],this.squares[c.squareToIndex(e)]=null}setPiece(e,t){this.squares[c.squareToIndex(e)]=t}getPiece(e){return this.squares[c.squareToIndex(e)]}static squareToIndex(e){let t=c.squareToCoordinates(e);return t[0]+t[1]*8}static indexToSquare(e){return this.coordinatesToSquare([Math.floor(e%8),e/8])}static squareToCoordinates(e){let t=e.charCodeAt(0)-97,s=e.charCodeAt(1)-49;return[t,s]}static coordinatesToSquare(e){let t=String.fromCharCode(e[0]+97),s=String.fromCharCode(e[1]+49);return t+s}toString(){return this.getFen()}clone(){let e=Object.create(c.prototype);return e.squares=this.squares.slice(0),e}};var F=class{constructor(){this.position=new p,this.orientation=void 0,this.inputWhiteEnabled=!1,this.inputBlackEnabled=!1,this.squareSelectEnabled=!1,this.moveInputCallback=null,this.moveInputAnimate=void 0,this.extensionPoints={},this.moveInputProcess=Promise.resolve()}inputEnabled(){return this.inputWhiteEnabled||this.inputBlackEnabled}invokeExtensionPoints(e,t={}){let s=this.extensionPoints[e],r=Object.assign({},t);r.extensionPoint=e;let i=!0;if(s)for(let o of s)o(r)===!1&&(i=!1);return i}};var N="http://www.w3.org/2000/svg",h=class{static createSvg(e=void 0){let t=document.createElementNS(N,"svg");return e&&(t.setAttribute("width","100%"),t.setAttribute("height","100%"),e.appendChild(t)),t}static addElement(e,t,s={}){let r=document.createElementNS(N,t);t==="use"&&(s["xlink:href"]=s.href);for(let i in s)if(s.hasOwnProperty(i))if(i.indexOf(":")!==-1){let o=i.split(":");r.setAttributeNS("http://www.w3.org/1999/"+o[0],o[1],s[i])}else r.setAttribute(i,s[i]);return e.appendChild(r),r}static removeElement(e){if(!e){console.warn("removeElement, element is",e);return}e.parentNode?e.parentNode.removeChild(e):console.warn(e,"without parentNode")}};var d={positionChanged:"positionChanged",boardChanged:"boardChanged",moveInputToggled:"moveInputToggled",moveInput:"moveInput",beforeRedrawBoard:"beforeRedrawBoard",afterRedrawBoard:"afterRedrawBoard",redrawBoard:"redrawBoard",animation:"animation",destroy:"destroy"},x=class{constructor(e){this.chessboard=e}registerExtensionPoint(e,t){e===d.redrawBoard&&(console.warn("EXTENSION_POINT.redrawBoard is deprecated, use EXTENSION_POINT.afterRedrawBoard"),e=d.afterRedrawBoard),this.chessboard.state.extensionPoints[e]||(this.chessboard.state.extensionPoints[e]=[]),this.chessboard.state.extensionPoints[e].push(t)}registerMethod(e,t){console.warn("registerMethod is deprecated, just add methods directly to the chessboard instance"),this.chessboard[e]?log.error("method",e,"already exists"):this.chessboard[e]=(...s)=>t.apply(this,s)}};var u=class c{static delegate(e,t,s,r){let i=function(o){let n=o.target.closest(s);n&&this.contains(n)&&r.call(n,o)};return e.addEventListener(t,i),{remove:function(){e.removeEventListener(t,i)}}}static mergeObjects(e,t){let s=r=>r&&typeof r=="object";if(!s(e)||!s(t))return t;for(let r of Object.keys(t))t[r]instanceof Object&&Object.assign(t[r],c.mergeObjects(e[r],t[r]));return Object.assign(e||{},t),e}static createDomElement(e){let t=document.createElement("template");return t.innerHTML=e.trim(),t.content.firstChild}static createTask(){let e,t,s=new Promise(function(r,i){e=r,t=i});return s.resolve=e,s.reject=t,s}static isAbsoluteUrl(e){return e.indexOf("://")!==-1||e.startsWith("/")}};var T={start:"start",frame:"frame",end:"end"},A=class{constructor(){this.queue=[],this.workingOnPromise=!1,this.stop=!1}async enqueue(e){return new Promise((t,s)=>{this.queue.push({promise:e,resolve:t,reject:s}),this.dequeue()})}dequeue(){if(this.workingOnPromise)return;if(this.stop){this.queue=[],this.stop=!1;return}let e=this.queue.shift();if(e){try{this.workingOnPromise=!0,e.promise().then(t=>{this.workingOnPromise=!1,e.resolve(t),this.dequeue()}).catch(t=>{this.workingOnPromise=!1,e.reject(t),this.dequeue()})}catch(t){this.workingOnPromise=!1,e.reject(t),this.dequeue()}return!0}}destroy(){this.stop=!0}},f={move:0,appear:1,disappear:2},y=class c{constructor(e,t,s,r,i){this.view=e,t&&s?(this.animatedElements=this.createAnimation(t.squares,s.squares),this.duration=r,this.callback=i,this.frameHandle=requestAnimationFrame(this.animationStep.bind(this))):console.error("fromPosition",t,"toPosition",s),this.view.positionsAnimationTask=u.createTask(),this.view.chessboard.state.invokeExtensionPoints(d.animation,{type:T.start})}static seekChanges(e,t){let s=[],r=[],i=[];for(let o=0;o<64;o++){let n=e[o],l=t[o];l!==n&&(l&&s.push({piece:l,index:o}),n&&r.push({piece:n,index:o}))}return s.forEach(o=>{let n=8,l=null;r.forEach(m=>{if(o.piece===m.piece){let v=c.squareDistance(o.index,m.index);v<n&&(l=m,n=v)}}),l?(r.splice(r.indexOf(l),1),i.push({type:f.move,piece:o.piece,atIndex:l.index,toIndex:o.index})):i.push({type:f.appear,piece:o.piece,atIndex:o.index})}),r.forEach(o=>{i.push({type:f.disappear,piece:o.piece,atIndex:o.index})}),i}createAnimation(e,t){let s=c.seekChanges(e,t),r=[];return s.forEach(i=>{let o={type:i.type};switch(i.type){case f.move:o.element=this.view.getPieceElement(p.indexToSquare(i.atIndex)),o.element.parentNode.appendChild(o.element),o.atPoint=this.view.indexToPoint(i.atIndex),o.toPoint=this.view.indexToPoint(i.toIndex);break;case f.appear:o.element=this.view.drawPieceOnSquare(p.indexToSquare(i.atIndex),i.piece),o.element.style.opacity=0;break;case f.disappear:o.element=this.view.getPieceElement(p.indexToSquare(i.atIndex));break}r.push(o)}),r}animationStep(e){if(!this.view||!this.view.chessboard.state)return;this.startTime||(this.startTime=e);let t=e-this.startTime;if(t<=this.duration)this.frameHandle=requestAnimationFrame(this.animationStep.bind(this));else{cancelAnimationFrame(this.frameHandle),this.animatedElements.forEach(i=>{i.type===f.disappear&&h.removeElement(i.element)}),this.view.positionsAnimationTask.resolve(),this.view.chessboard.state.invokeExtensionPoints(d.animation,{type:T.end}),this.callback();return}let s=Math.min(1,t/this.duration),r=s<.5?2*s*s:-1+(4-2*s)*s;(isNaN(r)||r>.99)&&(r=1),this.animatedElements.forEach(i=>{if(i.element)switch(i.type){case f.move:i.element.transform.baseVal.removeItem(0);let o=this.view.svg.createSVGTransform();o.setTranslate(i.atPoint.x+(i.toPoint.x-i.atPoint.x)*r,i.atPoint.y+(i.toPoint.y-i.atPoint.y)*r),i.element.transform.baseVal.appendItem(o);break;case f.appear:i.element.style.opacity=Math.round(r*100)/100;break;case f.disappear:i.element.style.opacity=Math.round((1-r)*100)/100;break}else console.warn("animatedItem has no element",i)}),this.view.chessboard.state.invokeExtensionPoints(d.animation,{type:T.frame,progress:r})}static squareDistance(e,t){let s=e%8,r=Math.floor(e/8),i=t%8,o=Math.floor(t/8);return Math.max(Math.abs(o-r),Math.abs(i-s))}},q=class extends A{constructor(e){super(),this.chessboard=e}async enqueuePositionChange(e,t,s){return e.getFen()===t.getFen()?super.enqueue(()=>Promise.resolve()):super.enqueue(()=>new Promise(r=>{let i=s?this.chessboard.props.style.animationDuration:0;this.queue.length>0&&(i=i/(1+Math.pow(this.queue.length/5,2))),new y(this.chessboard.view,e,t,s?i:0,()=>{this.chessboard.view&&this.chessboard.view.redrawPieces(t.squares),r()})}))}async enqueueTurnBoard(e,t,s){return super.enqueue(()=>new Promise(r=>{let i=new p(S.empty),o=s?this.chessboard.props.style.animationDuration:0;this.queue.length>0&&(o=o/(1+Math.pow(this.queue.length/5,2))),new y(this.chessboard.view,e,i,s?o:0,()=>{this.chessboard.state.orientation=t,this.chessboard.view.redrawBoard(),this.chessboard.view.redrawPieces(i.squares),new y(this.chessboard.view,i,e,s?o:0,()=>{this.chessboard.view.redrawPieces(e.squares),r()})})}))}};var a={waitForInputStart:"waitForInputStart",pieceClickedThreshold:"pieceClickedThreshold",clickTo:"clickTo",secondClickThreshold:"secondClickThreshold",dragTo:"dragTo",clickDragTo:"clickDragTo",moveDone:"moveDone",reset:"reset"},C={secondClick:"secondClick",secondaryClick:"secondaryClick",movedOutOfBoard:"movedOutOfBoard",draggedBack:"draggedBack",clickedAnotherPiece:"clickedAnotherPiece",touchCanceled:"touchCanceled",movedPieceChanged:"movedPieceChanged",canceled:"canceled"},z=4,E=class{constructor(e){this.view=e,this.chessboard=e.chessboard,this.moveInputState=null,this.fromSquare=null,this.toSquare=null,this.movedPiece=null,this.setMoveInputState(a.waitForInputStart)}moveInputStartedCallback(e){let t=this.view.moveInputStartedCallback(e);return t&&(this.chessboard.state.moveInputProcess=u.createTask(),this.chessboard.state.moveInputProcess.then(s=>{(this.moveInputState===a.waitForInputStart||this.moveInputState===a.moveDone)&&this.view.moveInputFinishedCallback(this.fromSquare,this.toSquare,s)})),t}movingOverSquareCallback(e,t){this.view.movingOverSquareCallback(e,t)}validateMoveInputCallback(e,t){let s=this.view.validateMoveInputCallback(e,t);return this.chessboard.state.moveInputProcess.resolve(s),s}moveInputCanceledCallback(e,t,s){this.view.moveInputCanceledCallback(e,t,s),this.chessboard.state.moveInputProcess.resolve()}setMoveInputState(e,t=void 0){let s=this.moveInputState;switch(this.moveInputState=e,e){case a.waitForInputStart:break;case a.pieceClickedThreshold:if(a.waitForInputStart!==s&&a.clickTo!==s)throw new Error("moveInputState");if(this.pointerMoveListener&&(removeEventListener(this.pointerMoveListener.type,this.pointerMoveListener),this.pointerMoveListener=null),this.pointerUpListener&&(removeEventListener(this.pointerUpListener.type,this.pointerUpListener),this.pointerUpListener=null),this.pointerCancelListener&&(removeEventListener(this.pointerCancelListener.type,this.pointerCancelListener),this.pointerCancelListener=null),this.fromSquare=t.square,this.toSquare=null,this.movedPiece=t.piece,this.startPoint=t.point,!this.pointerMoveListener&&!this.pointerUpListener){if(t.type==="mousedown")this.pointerMoveListener=this.onPointerMove.bind(this),this.pointerMoveListener.type="mousemove",addEventListener("mousemove",this.pointerMoveListener),this.pointerUpListener=this.onPointerUp.bind(this),this.pointerUpListener.type="mouseup",addEventListener("mouseup",this.pointerUpListener);else if(t.type==="touchstart")this.pointerMoveListener=this.onPointerMove.bind(this),this.pointerMoveListener.type="touchmove",addEventListener("touchmove",this.pointerMoveListener),this.pointerUpListener=this.onPointerUp.bind(this),this.pointerUpListener.type="touchend",addEventListener("touchend",this.pointerUpListener),this.pointerCancelListener=this.onPointerCancel.bind(this),this.pointerCancelListener.type="touchcancel",addEventListener("touchcancel",this.pointerCancelListener);else throw Error("4b74af");this.contextMenuListener||(this.contextMenuListener=this.onContextMenu.bind(this),this.chessboard.view.svg.addEventListener("contextmenu",this.contextMenuListener))}else throw Error("94ad0c");break;case a.clickTo:this.draggablePiece&&(h.removeElement(this.draggablePiece),this.draggablePiece=null),s===a.dragTo&&this.view.setPieceVisibility(t.square,!0);break;case a.secondClickThreshold:if(a.clickTo!==s)throw new Error("moveInputState");this.startPoint=t.point;break;case a.dragTo:if(a.pieceClickedThreshold!==s)throw new Error("moveInputState");this.view.chessboard.state.inputEnabled()&&(this.view.setPieceVisibility(t.square,!1),this.createDraggablePiece(t.piece));break;case a.clickDragTo:if(a.secondClickThreshold!==s)throw new Error("moveInputState");this.view.chessboard.state.inputEnabled()&&(this.view.setPieceVisibility(t.square,!1),this.createDraggablePiece(t.piece));break;case a.moveDone:if([a.dragTo,a.clickTo,a.clickDragTo].indexOf(s)===-1)throw new Error("moveInputState");this.toSquare=t.square;let r=t.validated!==void 0?t.validated:this.validateMoveInputCallback(this.fromSquare,this.toSquare);if(this.toSquare&&r){let o=s===a.clickTo&&this.chessboard.state.moveInputAnimate!==!1;this.chessboard.movePiece(this.fromSquare,this.toSquare,o).then(()=>{s===a.clickTo&&this.view.setPieceVisibility(this.toSquare,!0),this.setMoveInputState(a.reset)})}else this.view.setPieceVisibility(this.fromSquare,!0),this.setMoveInputState(a.reset);break;case a.reset:this.fromSquare&&!this.toSquare&&this.movedPiece&&this.chessboard.state.position.setPiece(this.fromSquare,this.movedPiece),this.fromSquare=null,this.toSquare=null,this.movedPiece=null,this.draggablePiece&&(h.removeElement(this.draggablePiece),this.draggablePiece=null),this.pointerMoveListener&&(removeEventListener(this.pointerMoveListener.type,this.pointerMoveListener),this.pointerMoveListener=null),this.pointerUpListener&&(removeEventListener(this.pointerUpListener.type,this.pointerUpListener),this.pointerUpListener=null),this.pointerCancelListener&&(removeEventListener(this.pointerCancelListener.type,this.pointerCancelListener),this.pointerCancelListener=null),this.contextMenuListener&&(this.chessboard.view.svg.removeEventListener("contextmenu",this.contextMenuListener),this.contextMenuListener=null),this.setMoveInputState(a.waitForInputStart);let i=this.view.piecesGroup.querySelectorAll("[visibility=hidden]");for(let o=0;o<i.length;o++)i[o].removeAttribute("visibility");break;default:throw Error(`260b09: moveInputState ${e}`)}}createDraggablePiece(e){if(this.draggablePiece)throw Error("draggablePiece already exists");this.draggablePiece=h.createSvg(document.body),this.draggablePiece.classList.add("cm-chessboard-draggable-piece"),this.draggablePiece.setAttribute("width",this.view.squareWidth),this.draggablePiece.setAttribute("height",this.view.squareHeight),this.draggablePiece.setAttribute("style","pointer-events: none"),this.draggablePiece.name=e;let t=this.chessboard.props.assetsCache?"":this.view.getSpriteUrl(),s=h.addElement(this.draggablePiece,"use",{href:`${t}#${e}`}),r=this.view.squareHeight/this.chessboard.props.style.pieces.tileSize,i=this.draggablePiece.createSVGTransform();i.setScale(r,r),s.transform.baseVal.appendItem(i)}moveDraggablePiece(e,t){this.draggablePiece.setAttribute("style",`pointer-events: none; position: absolute; left: ${e-this.view.squareHeight/2}px; top: ${t-this.view.squareHeight/2}px`)}onPointerDown(e){if(!(e.type==="mousedown"&&e.button===0||e.type==="touchstart"))return;let t=e.target.getAttribute("data-square");if(!t)return;let s=this.chessboard.getPiece(t),r;if(s&&(r=s?s.substring(0,1):null,(r==="w"&&this.chessboard.state.inputWhiteEnabled||r==="b"&&this.chessboard.state.inputBlackEnabled)&&e.preventDefault()),this.moveInputState!==a.waitForInputStart||this.chessboard.state.inputWhiteEnabled&&r==="w"||this.chessboard.state.inputBlackEnabled&&r==="b"){let i;if(e.type==="mousedown"?i={x:e.clientX,y:e.clientY}:e.type==="touchstart"&&(i={x:e.touches[0].clientX,y:e.touches[0].clientY}),this.moveInputState===a.waitForInputStart&&s&&this.moveInputStartedCallback(t))this.setMoveInputState(a.pieceClickedThreshold,{square:t,piece:s,point:i,type:e.type});else if(this.moveInputState===a.clickTo)if(t===this.fromSquare)this.setMoveInputState(a.secondClickThreshold,{square:t,piece:s,point:i,type:e.type});else{let o=this.chessboard.getPiece(t),n=o?o.substring(0,1):null,l=this.chessboard.getPiece(this.fromSquare),m=l?l.substring(0,1):null;r&&m===n?this.validateMoveInputCallback(this.fromSquare,t)?this.setMoveInputState(a.moveDone,{square:t,validated:!0}):(this.moveInputCanceledCallback(this.fromSquare,t,C.clickedAnotherPiece),this.moveInputStartedCallback(t)?this.setMoveInputState(a.pieceClickedThreshold,{square:t,piece:o,point:i,type:e.type}):this.setMoveInputState(a.reset)):this.setMoveInputState(a.moveDone,{square:t})}}}onPointerMove(e){let t,s,r,i,o;if(e.type==="mousemove"?(r=e.clientX,i=e.clientY,t=e.pageX,s=e.pageY,o=e.target):e.type==="touchmove"&&(r=e.touches[0].clientX,i=e.touches[0].clientY,t=e.touches[0].pageX,s=e.touches[0].pageY,o=document.elementFromPoint(r,i)),this.moveInputState===a.pieceClickedThreshold||this.moveInputState===a.secondClickThreshold)(Math.abs(this.startPoint.x-r)>z||Math.abs(this.startPoint.y-i)>z)&&(this.moveInputState===a.secondClickThreshold?this.setMoveInputState(a.clickDragTo,{square:this.fromSquare,piece:this.movedPiece}):this.setMoveInputState(a.dragTo,{square:this.fromSquare,piece:this.movedPiece}),this.view.chessboard.state.inputEnabled()&&this.moveDraggablePiece(t,s));else if(this.moveInputState===a.dragTo||this.moveInputState===a.clickDragTo||this.moveInputState===a.clickTo){if(o&&o.getAttribute&&o.parentElement===this.view.boardGroup){let n=o.getAttribute("data-square");n!==this.fromSquare&&n!==this.toSquare?(this.toSquare=n,this.movingOverSquareCallback(this.fromSquare,this.toSquare)):n===this.fromSquare&&this.toSquare!==null&&(this.toSquare=null,this.movingOverSquareCallback(this.fromSquare,null))}else this.toSquare!==null&&(this.toSquare=null,this.movingOverSquareCallback(this.fromSquare,null));this.view.chessboard.state.inputEnabled()&&(this.moveInputState===a.dragTo||this.moveInputState===a.clickDragTo)&&this.moveDraggablePiece(t,s)}}onPointerUp(e){let t;if(e.type==="mouseup"?t=e.target:e.type==="touchend"&&(t=document.elementFromPoint(e.changedTouches[0].clientX,e.changedTouches[0].clientY)),t&&t.getAttribute){let s=t.getAttribute("data-square");if(s)this.moveInputState===a.dragTo||this.moveInputState===a.clickDragTo?this.fromSquare===s?(this.chessboard.state.position.setPiece(this.fromSquare,this.movedPiece),this.view.setPieceVisibility(this.fromSquare),this.moveInputCanceledCallback(s,null,C.draggedBack),this.setMoveInputState(a.reset)):this.setMoveInputState(a.moveDone,{square:s}):this.moveInputState===a.pieceClickedThreshold?this.setMoveInputState(a.clickTo,{square:s}):this.moveInputState===a.secondClickThreshold&&(this.setMoveInputState(a.reset),this.moveInputCanceledCallback(s,null,C.secondClick));else{this.view.redrawPieces();let r=this.fromSquare;this.setMoveInputState(a.reset),this.moveInputCanceledCallback(r,null,C.movedOutOfBoard)}}else this.view.redrawPieces(),this.setMoveInputState(a.reset)}onPointerCancel(){this.view.redrawPieces();let e=this.fromSquare;this.setMoveInputState(a.reset),this.moveInputCanceledCallback(e,null,C.touchCanceled)}onContextMenu(e){e.preventDefault(),this.view.redrawPieces(),this.setMoveInputState(a.reset),this.moveInputCanceledCallback(this.fromSquare,null,C.secondaryClick)}cancelMoveInput(){if(this.moveInputState!==a.waitForInputStart){let e=this.fromSquare;this.view.redrawPieces(),this.setMoveInputState(a.reset),this.moveInputCanceledCallback(e,null,C.canceled)}}positionChanged(){let e=[a.pieceClickedThreshold,a.clickTo,a.secondClickThreshold,a.dragTo,a.clickDragTo];if(this.fromSquare&&e.includes(this.moveInputState)&&this.chessboard.getPiece(this.fromSquare)!==this.movedPiece){let t=this.fromSquare;this.movedPiece=null,this.setMoveInputState(a.reset),this.moveInputCanceledCallback(t,null,C.movedPieceChanged)}}isDragging(){return this.moveInputState===a.dragTo||this.moveInputState===a.clickDragTo}destroy(){this.setMoveInputState(a.reset)}};var k={white:"w",black:"b"},b={moveInputStarted:"moveInputStarted",movingOverSquare:"movingOverSquare",validateMoveInput:"validateMoveInput",moveInputCanceled:"moveInputCanceled",moveInputFinished:"moveInputFinished"},R={pointercancel:"pointercancel",pointerdown:"pointerdown",pointerenter:"pointerenter",pointerleave:"pointerleave",pointermove:"pointermove",pointerout:"pointerout",pointerover:"pointerover",pointerup:"pointerup"},g={none:"none",thin:"thin",frame:"frame"},M=class{constructor(e){this.chessboard=e,this.visualMoveInput=new E(this),e.props.assetsCache&&this.cacheSpriteToDiv("cm-chessboard-sprite",this.getSpriteUrl()),this.container=document.createElement("div"),this.chessboard.context.appendChild(this.container),e.props.responsive&&(typeof ResizeObserver<"u"?(this.resizeObserver=new ResizeObserver(()=>{this.resizeTimeout=setTimeout(()=>{this.resizeTimeout=null,this.handleResize()})}),this.resizeObserver.observe(this.chessboard.context)):(this.resizeListener=this.handleResize.bind(this),window.addEventListener("resize",this.resizeListener))),this.positionsAnimationTask=Promise.resolve(),this.pointerDownListener=this.pointerDownHandler.bind(this),this.container.addEventListener("mousedown",this.pointerDownListener),this.container.addEventListener("touchstart",this.pointerDownListener,{passive:!1}),this.contextMenuListener=t=>t.preventDefault(),this.container.addEventListener("contextmenu",this.contextMenuListener),this.createSvgAndGroups(),this.handleResize()}pointerDownHandler(e){this.visualMoveInput.onPointerDown(e)}destroy(){this.visualMoveInput.destroy(),this.resizeObserver&&this.resizeObserver.unobserve(this.chessboard.context),this.resizeTimeout&&(clearTimeout(this.resizeTimeout),this.resizeTimeout=null),this.resizeListener&&window.removeEventListener("resize",this.resizeListener),this.container.removeEventListener("mousedown",this.pointerDownListener),this.container.removeEventListener("touchstart",this.pointerDownListener),this.container.removeEventListener("contextmenu",this.contextMenuListener),h.removeElement(this.svg),this.container.remove()}cacheSpriteToDiv(e,t){if(!document.getElementById(e)){let s=document.createElement("div");s.style.transform="scale(0)",s.style.position="absolute",s.setAttribute("aria-hidden","true"),s.id=e,document.body.appendChild(s);let r=new XMLHttpRequest;r.open("GET",t,!0),r.onload=function(){s.insertAdjacentHTML("afterbegin",r.response)},r.send()}}createSvgAndGroups(){this.svg=h.createSvg(this.container);let e=this.chessboard.props.style.cssClass?this.chessboard.props.style.cssClass:"default";this.svg.setAttribute("class","cm-chessboard border-type-"+this.chessboard.props.style.borderType+" "+e),this.svg.setAttribute("role","img"),this.updateMetrics(),this.boardGroup=h.addElement(this.svg,"g",{class:"board"}),this.coordinatesGroup=h.addElement(this.svg,"g",{class:"coordinates","aria-hidden":"true"}),this.markersLayer=h.addElement(this.svg,"g",{class:"markers-layer"}),this.piecesLayer=h.addElement(this.svg,"g",{class:"pieces-layer"}),this.piecesGroup=h.addElement(this.piecesLayer,"g",{class:"pieces"}),this.markersTopLayer=h.addElement(this.svg,"g",{class:"markers-top-layer"}),this.interactiveTopLayer=h.addElement(this.svg,"g",{class:"interactive-top-layer"})}updateMetrics(){let e=this.chessboard.props.style.pieces.tileSize;this.width=this.container.clientWidth,this.height=this.container.clientWidth*(this.chessboard.props.style.aspectRatio||1),this.chessboard.props.style.borderType===g.frame?this.borderSize=this.width/25:this.chessboard.props.style.borderType===g.thin?this.borderSize=this.width/320:this.borderSize=0,this.innerWidth=this.width-2*this.borderSize,this.innerHeight=this.height-2*this.borderSize,this.squareWidth=this.innerWidth/8,this.squareHeight=this.innerHeight/8,this.scalingX=this.squareWidth/e,this.scalingY=this.squareHeight/e,this.pieceXTranslate=this.squareWidth/2-e*this.scalingY/2}handleResize(){!this.chessboard||!this.chessboard.state||(this.container.style.width=this.chessboard.context.clientWidth+"px",this.container.style.height=this.chessboard.context.clientWidth*this.chessboard.props.style.aspectRatio+"px",(this.container.clientWidth!==this.width||this.container.clientHeight!==this.height)&&(this.updateMetrics(),this.redrawBoard(),this.redrawPieces()),this.svg.setAttribute("width","100%"),this.svg.setAttribute("height","100%"))}redrawBoard(){this.chessboard.state.invokeExtensionPoints(d.beforeRedrawBoard),this.redrawSquares(),this.drawCoordinates(),this.chessboard.state.invokeExtensionPoints(d.afterRedrawBoard),this.visualizeInputState()}redrawSquares(){for(;this.boardGroup.firstChild;)this.boardGroup.removeChild(this.boardGroup.lastChild);if(h.addElement(this.boardGroup,"rect",{width:this.width,height:this.height}).setAttribute("class","border"),this.chessboard.props.style.borderType===g.frame){let t=this.borderSize;h.addElement(this.boardGroup,"rect",{x:t,y:t,width:this.width-t*2,height:this.height-t*2}).setAttribute("class","border-inner")}for(let t=0;t<64;t++){let s=this.chessboard.state.orientation===k.white?t:63-t,i=`square ${(9*s&8)===0?"black":"white"}`,o=this.squareToPoint(p.indexToSquare(s)),n=h.addElement(this.boardGroup,"rect",{x:o.x,y:o.y,width:this.squareWidth,height:this.squareHeight});n.setAttribute("class",i),n.setAttribute("data-square",p.indexToSquare(s))}}drawCoordinates(){if(!this.chessboard.props.style.showCoordinates)return;for(;this.coordinatesGroup.firstChild;)this.coordinatesGroup.removeChild(this.coordinatesGroup.lastChild);let e=this.chessboard.props.style.borderType!==g.frame;for(let t=0;t<8;t++){let s=this.borderSize+(17+this.chessboard.props.style.pieces.tileSize*t)*this.scalingX,r=this.height-this.scalingY*3.5,i="coordinate file";e&&(s=s+this.scalingX*15.5,i+=t%2?" white":" black");let o=h.addElement(this.coordinatesGroup,"text",{class:i,x:s,y:r,style:`font-size: ${this.scalingY*10}px`});this.chessboard.state.orientation===k.white?o.textContent=String.fromCharCode(97+t):o.textContent=String.fromCharCode(104-t)}for(let t=0;t<8;t++){let s=this.borderSize/3.7,r=this.borderSize+25*this.scalingY+t*this.squareHeight,i="coordinate rank";e&&(i+=t%2?" black":" white",this.chessboard.props.style.borderType===g.frame?(s=s+this.scalingX*10,r=r-this.scalingY*15):(s=s+this.scalingX*2,r=r-this.scalingY*15));let o=h.addElement(this.coordinatesGroup,"text",{class:i,x:s,y:r,style:`font-size: ${this.scalingY*10}px`});this.chessboard.state.orientation===k.white?o.textContent=""+(8-t):o.textContent=""+(1+t)}}redrawPieces(e=this.chessboard.state.position.squares){let t=Array.from(this.piecesGroup.childNodes),s=this.visualMoveInput.isDragging();for(let r=0;r<64;r++){let i=e[r];if(i){let o=p.indexToSquare(r);this.drawPieceOnSquare(o,i,s&&o===this.visualMoveInput.fromSquare)}}for(let r of t)this.piecesGroup.removeChild(r)}drawPiece(e,t,s){let r=h.addElement(e,"g",{});r.setAttribute("data-piece",t);let i=this.svg.createSVGTransform();i.setTranslate(s.x,s.y),r.transform.baseVal.appendItem(i);let o=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),n=h.addElement(r,"use",{href:`${o}#${t}`,class:"piece"}),l=this.svg.createSVGTransform();return l.setScale(this.scalingY,this.scalingY),n.transform.baseVal.appendItem(l),r}drawPieceOnSquare(e,t,s=!1){let r=h.addElement(this.piecesGroup,"g",{});r.setAttribute("data-piece",t),r.setAttribute("data-square",e),s&&r.setAttribute("visibility","hidden");let i=this.squareToPoint(e),o=this.svg.createSVGTransform();o.setTranslate(i.x,i.y),r.transform.baseVal.appendItem(o);let n=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),l=h.addElement(r,"use",{href:`${n}#${t}`,class:"piece"}),m=this.svg.createSVGTransform();m.setTranslate(this.pieceXTranslate,0),l.transform.baseVal.appendItem(m);let v=this.svg.createSVGTransform();return v.setScale(this.scalingY,this.scalingY),l.transform.baseVal.appendItem(v),r}setPieceVisibility(e,t=!0){let s=this.getPieceElement(e);s?t?s.setAttribute("visibility","visible"):s.setAttribute("visibility","hidden"):console.warn("no piece on",e)}getPieceElement(e){if(!e||e.length<2)return console.warn("invalid square",e),null;let t=this.piecesGroup.querySelector(`g[data-square='${e}']`);return t||(console.warn("no piece on",e),null)}enableMoveInput(e,t=null){if(this.chessboard.state.moveInputCallback)throw Error("moveInput already enabled");t===k.white?this.chessboard.state.inputWhiteEnabled=!0:t===k.black?this.chessboard.state.inputBlackEnabled=!0:(this.chessboard.state.inputWhiteEnabled=!0,this.chessboard.state.inputBlackEnabled=!0),this.chessboard.state.moveInputCallback=e,this.chessboard.state.invokeExtensionPoints(d.moveInputToggled,{enabled:!0,color:t}),this.visualizeInputState()}disableMoveInput(){this.chessboard.state.inputWhiteEnabled=!1,this.chessboard.state.inputBlackEnabled=!1,this.chessboard.state.moveInputCallback=null,this.chessboard.state.invokeExtensionPoints(d.moveInputToggled,{enabled:!1}),this.visualizeInputState()}moveInputStartedCallback(e){let t={chessboard:this.chessboard,type:b.moveInputStarted,square:e,squareFrom:e,piece:this.chessboard.getPiece(e)};return this.chessboard.state.moveInputCallback&&(t.moveInputCallbackResult=this.chessboard.state.moveInputCallback(t)),this.chessboard.state.invokeExtensionPoints(d.moveInput,t),t.moveInputCallbackResult}movingOverSquareCallback(e,t){let s={chessboard:this.chessboard,type:b.movingOverSquare,squareFrom:e,squareTo:t,piece:this.chessboard.getPiece(e)};this.chessboard.state.moveInputCallback&&(s.moveInputCallbackResult=this.chessboard.state.moveInputCallback(s)),this.chessboard.state.invokeExtensionPoints(d.moveInput,s)}validateMoveInputCallback(e,t){let s={chessboard:this.chessboard,type:b.validateMoveInput,squareFrom:e,squareTo:t,piece:this.chessboard.getPiece(e)};return this.chessboard.state.moveInputCallback&&(s.moveInputCallbackResult=this.chessboard.state.moveInputCallback(s)),this.chessboard.state.moveInputAnimate=s.animate,this.chessboard.state.invokeExtensionPoints(d.moveInput,s),s.moveInputCallbackResult}moveInputCanceledCallback(e,t,s){let r={chessboard:this.chessboard,type:b.moveInputCanceled,reason:s,squareFrom:e,squareTo:t};this.chessboard.state.moveInputCallback&&this.chessboard.state.moveInputCallback(r),this.chessboard.state.invokeExtensionPoints(d.moveInput,r)}moveInputFinishedCallback(e,t,s){let r={chessboard:this.chessboard,type:b.moveInputFinished,squareFrom:e,squareTo:t,legalMove:s};this.chessboard.state.moveInputCallback&&this.chessboard.state.moveInputCallback(r),this.chessboard.state.invokeExtensionPoints(d.moveInput,r)}visualizeInputState(){this.chessboard.state&&(this.chessboard.state.inputWhiteEnabled||this.chessboard.state.inputBlackEnabled?this.boardGroup.setAttribute("class","board input-enabled"):this.boardGroup.setAttribute("class","board"))}indexToPoint(e){let t,s;return this.chessboard.state.orientation===k.white?(t=this.borderSize+e%8*this.squareWidth,s=this.borderSize+(7-Math.floor(e/8))*this.squareHeight):(t=this.borderSize+(7-e%8)*this.squareWidth,s=this.borderSize+Math.floor(e/8)*this.squareHeight),{x:t,y:s}}squareToPoint(e){let t=p.squareToIndex(e);return this.indexToPoint(t)}getSpriteUrl(){return u.isAbsoluteUrl(this.chessboard.props.style.pieces.file)?this.chessboard.props.style.pieces.file:this.chessboard.props.assetsUrl+this.chessboard.props.style.pieces.file}};var J={svgSprite:"svgSprite"};var P=class{constructor(e,t={}){if(!e)throw new Error("container element is "+e);this.context=e,this.id=(Math.random()+1).toString(36).substring(2,8),this.extensions=[],this.props={position:S.empty,orientation:k.white,responsive:!0,assetsUrl:"./assets/",assetsCache:!0,style:{cssClass:"default",showCoordinates:!0,borderType:g.none,aspectRatio:1,pieces:{type:J.svgSprite,file:"pieces/standard.svg",tileSize:40},animationDuration:300},extensions:[]},u.mergeObjects(this.props,t),this.state=new F,this.view=new M(this),this.positionAnimationsQueue=new q(this),this.state.orientation=this.props.orientation;for(let s of this.props.extensions)this.addExtension(s.class,s.props);this.view.redrawBoard(),this.state.position=new p(this.props.position),this.view.redrawPieces(),this.state.invokeExtensionPoints(d.positionChanged),this.initialized=Promise.resolve()}async setPiece(e,t,s=!1){let r=this.state.position.clone();return this.state.position.setPiece(e,t),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(d.positionChanged),this.positionAnimationsQueue.enqueuePositionChange(r,this.state.position.clone(),s)}async movePiece(e,t,s=!1){let r=this.state.position.clone();return this.state.position.movePiece(e,t),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(d.positionChanged),this.positionAnimationsQueue.enqueuePositionChange(r,this.state.position.clone(),s)}async setPosition(e,t=!1){let s=this.state.position.clone(),r=new p(e);return s.getFen()!==r.getFen()&&(this.state.position.setFen(e),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(d.positionChanged)),this.positionAnimationsQueue.enqueuePositionChange(s,this.state.position.clone(),t)}async setOrientation(e,t=!1){let s=this.state.position.clone();if(this.boardTurning){console.warn("setOrientation is only once in queue allowed");return}return this.boardTurning=!0,this.positionAnimationsQueue.enqueueTurnBoard(s,e,t).then(()=>{this.boardTurning=!1,this.state.invokeExtensionPoints(d.boardChanged)})}getPiece(e){return this.state.position.getPiece(e)}getPosition(){return this.state.position.getFen()}getOrientation(){return this.state.orientation}enableMoveInput(e,t=void 0){this.view.enableMoveInput(e,t)}disableMoveInput(){this.view.disableMoveInput()}cancelMoveInput(){this.view.visualMoveInput.cancelMoveInput()}isMoveInputEnabled(){return this.state.inputWhiteEnabled||this.state.inputBlackEnabled}enableSquareSelect(e=R.pointerdown,t){this.squareSelectListener||(this.squareSelectListener=function(s){let r=s.target.getAttribute("data-square");t({eventType:s.type,event:s,chessboard:this,square:r})}),this.context.addEventListener(e,this.squareSelectListener),this.state.squareSelectEnabled=!0,this.view.visualizeInputState()}disableSquareSelect(e){this.context.removeEventListener(e,this.squareSelectListener),this.squareSelectListener=void 0,this.state.squareSelectEnabled=!1,this.view.visualizeInputState()}isSquareSelectEnabled(){return this.state.squareSelectEnabled}addExtension(e,t){if(this.getExtension(e))throw Error('extension "'+e.name+'" already added');this.extensions.push(new e(this,t))}getExtension(e){for(let t of this.extensions)if(t instanceof e)return t;return null}destroy(){this.state.invokeExtensionPoints(d.destroy),this.positionAnimationsQueue.destroy(),this.view.destroy(),this.view=void 0,this.state=void 0}};var w={frame:{class:"marker-frame",slice:"markerFrame"},framePrimary:{class:"marker-frame-primary",slice:"markerFrame"},frameDanger:{class:"marker-frame-danger",slice:"markerFrame"},circle:{class:"marker-circle",slice:"markerCircle"},circlePrimary:{class:"marker-circle-primary",slice:"markerCircle"},circleDanger:{class:"marker-circle-danger",slice:"markerCircle"},circleDangerFilled:{class:"marker-circle-danger-filled",slice:"markerCircleFilled"},square:{class:"marker-square",slice:"markerSquare"},dot:{class:"marker-dot",slice:"markerDot",position:"above"},bevel:{class:"marker-bevel",slice:"markerBevel"}},I=class extends x{constructor(e,t={}){super(e),this.registerExtensionPoint(d.afterRedrawBoard,()=>{this.onRedrawBoard()}),this.registerExtensionPoint(d.destroy,()=>{this.onDestroy()}),this.props={autoMarkers:w.frame,sprite:"extensions/markers/markers.svg"},Object.assign(this.props,t),e.props.assetsCache&&e.view.cacheSpriteToDiv("cm-chessboard-markers",this.getSpriteUrl()),e.addMarker=this.addMarker.bind(this),e.getMarkers=this.getMarkers.bind(this),e.removeMarkers=this.removeMarkers.bind(this),e.addLegalMovesMarkers=this.addLegalMovesMarkers.bind(this),e.removeLegalMovesMarkers=this.removeLegalMovesMarkers.bind(this),this.markerGroupDown=h.addElement(e.view.markersLayer,"g",{class:"markers"}),this.markerGroupUp=h.addElement(e.view.markersTopLayer,"g",{class:"markers"}),this.markers=[],this.props.autoMarkers&&(Object.assign(this.props.autoMarkers,this.props.autoMarkers),this.registerExtensionPoint(d.moveInput,s=>{this.drawAutoMarkers(s)}))}onDestroy(){this.markers.length=0,this.markerGroupDown&&this.markerGroupDown.parentNode&&this.markerGroupDown.parentNode.removeChild(this.markerGroupDown),this.markerGroupUp&&this.markerGroupUp.parentNode&&this.markerGroupUp.parentNode.removeChild(this.markerGroupUp),delete this.chessboard.addMarker,delete this.chessboard.getMarkers,delete this.chessboard.removeMarkers,delete this.chessboard.addLegalMovesMarkers,delete this.chessboard.removeLegalMovesMarkers}drawAutoMarkers(e){e.type!==b.moveInputFinished&&this.removeMarkers(this.props.autoMarkers),!(e.type===b.moveInputStarted&&!e.moveInputCallbackResult)&&(e.type===b.moveInputStarted||e.type===b.movingOverSquare)&&(e.squareFrom&&this.addMarker(this.props.autoMarkers,e.squareFrom),e.squareTo&&this.addMarker(this.props.autoMarkers,e.squareTo))}onRedrawBoard(){for(;this.markerGroupUp.firstChild;)this.markerGroupUp.removeChild(this.markerGroupUp.firstChild);for(;this.markerGroupDown.firstChild;)this.markerGroupDown.removeChild(this.markerGroupDown.firstChild);this.markers.forEach(e=>{this.drawMarker(e)})}addLegalMovesMarkers(e){this.batchUpdate=!0;try{for(let t of e)t.promotion&&t.promotion!=="q"||(this.chessboard.getPiece(t.to)?this.chessboard.addMarker(w.bevel,t.to):this.chessboard.addMarker(w.dot,t.to))}finally{this.batchUpdate=!1,this.onRedrawBoard()}}removeLegalMovesMarkers(){this.batchUpdate=!0;try{this.chessboard.removeMarkers(w.bevel),this.chessboard.removeMarkers(w.dot)}finally{this.batchUpdate=!1,this.onRedrawBoard()}}drawMarker(e){let t;e.type.position==="above"?t=h.addElement(this.markerGroupUp,"g"):t=h.addElement(this.markerGroupDown,"g"),t.setAttribute("data-square",e.square);let s=this.chessboard.view.squareToPoint(e.square),r=this.chessboard.view.svg.createSVGTransform();r.setTranslate(s.x,s.y),t.transform.baseVal.appendItem(r);let i=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),o=h.addElement(t,"use",{href:`${i}#${e.type.slice}`,class:"marker "+e.type.class}),n=this.chessboard.view.svg.createSVGTransform();return n.setScale(this.chessboard.view.scalingX,this.chessboard.view.scalingY),o.transform.baseVal.appendItem(n),t}addMarker(e,t){if(typeof e=="string"||typeof t=="object"){console.error("changed the signature of `addMarker` to `(type, square)` with v5.1.x");return}this.markers.push(new O(t,e)),this.batchUpdate||this.onRedrawBoard()}getMarkers(e=void 0,t=void 0){if(typeof e=="string"||typeof t=="object"){console.error("changed the signature of `getMarkers` to `(type, square)` with v5.1.x");return}let s=[];return this.markers.forEach(r=>{r.matches(t,e)&&s.push(r)}),s}removeMarkers(e=void 0,t=void 0){if(typeof e=="string"||typeof t=="object"){console.error("changed the signature of `removeMarkers` to `(type, square)` with v5.1.x");return}this.markers=this.markers.filter(s=>!s.matches(t,e)),this.batchUpdate||this.onRedrawBoard()}getSpriteUrl(){return u.isAbsoluteUrl(this.props.sprite)?this.props.sprite:this.chessboard.props.assetsUrl+this.props.sprite}},O=class{constructor(e,t){this.square=e,this.type=t}matches(e=void 0,t=void 0){if(!t&&!e)return!0;if(t){if(e){if(this.type===t&&e===this.square)return!0}else if(this.type===t)return!0}else if(e===this.square)return!0;return!1}};var j=document.createElement("style");j.textContent=D+`
+`+U;document.head.append(j);for(let[c,e]of[["cm-chessboard-sprite",G],["cm-chessboard-markers",B]]){if(document.getElementById(c))continue;let t=document.createElement("div");t.id=c,t.setAttribute("aria-hidden","true"),t.style.cssText="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none",t.innerHTML=e.replace(/<\?xml[^>]*\?>/,""),document.body.append(t)}return X(ee);})();
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR', EMPTY='8/8/8/8/8/8/8/8';
+const boardViews=new Map();
+let mainClient=null, probeClient=null, running=false, counter=0, clockSnapshot=null;
+const logs=[];
+function notice(message,error=false){$('notice').textContent=message;$('notice').classList.toggle('error',error);}
+function log(kind,value,client='main'){
+ const entry={time:new Date().toISOString(),client,kind,value};logs.push(entry);if(logs.length>500)logs.shift();
+ const node=document.createElement('div');node.className=kind==='TX'?'out':kind==='ERR'?'err':'';
+ node.textContent=`${entry.time.slice(11,23)} ${client} ${kind}\n${typeof value==='string'?value:JSON.stringify(value,null,2)}`;
+ $('log').append(node);if($('log').children.length>500)$('log').firstElementChild.remove();
+ $('logCount').textContent=`${logs.length} / 500`;if($('autoscroll').checked)$('log').scrollTop=$('log').scrollHeight;
+}
+function deadline(){const n=Number($('timeout').value);if(!Number.isInteger(n)||n<1000||n>60000)throw Error('Timeout must be an integer from 1000 to 60000');return n;}
+function nextId(){return `web-${Date.now()}-${++counter}`;}
+function parseFen(fen){
+ if(typeof fen!=='string')throw Error('FEN must be a string');
+ const rows=fen.split('/');if(rows.length!==8)throw Error('FEN must have exactly eight ranks of piece placement only');
+ return rows.flatMap(row=>{const out=[];for(const c of row){if(/[1-8]/.test(c))out.push(...Array(Number(c)).fill(''));else if('prnbqkPRNBQK'.includes(c))out.push(c);else throw Error('FEN contains invalid characters');}if(out.length!==8)throw Error('Each FEN rank must contain exactly eight squares');return out;});
+}
+function squares(){return Array.from({length:64},(_,i)=>'abcdefgh'[i%8]+(8-Math.floor(i/8)));}
+function getBoard(id){
+ if(!boardViews.has(id)){
+  const {Chessboard, COLOR, BORDER_TYPE, Markers}=ChessnutBoard;
+  const board=new Chessboard($(id),{
+   position:EMPTY,orientation:COLOR.white,assetsCache:true,
+   style:{cssClass:'tester',borderType:BORDER_TYPE.frame,showCoordinates:true,animationDuration:0},
+   extensions:id==='ledBoard'?[{class:Markers,props:{autoMarkers:null}}]:[]
+  });
+  boardViews.set(id,board);
+  const svg=board.context.querySelector('svg.cm-chessboard');
+  svg.setAttribute('aria-label',$(id).getAttribute('aria-label'));
+  if(id==='ledBoard')svg.setAttribute('role','group');
+ }
+ return boardViews.get(id);
+}
+function drawBoard(id,fen){
+ const position=fen||EMPTY;parseFen(position);
+ // No move input or legality checks: physical reports may contain lifted pieces.
+ getBoard(id).setPosition(position,false).catch(error=>{notice(`Board rendering failed: ${error.message}`,true);log('ERR',error.message);});
+}
+function clearPhysical(){drawBoard('physicalBoard');$('physicalFen').textContent='Waiting for a new physical report';$('fenMeta').textContent='sequence / boardSession / timestamp: —';}
+function setPhysical(data){drawBoard('physicalBoard',data.fen);$('physicalFen').textContent=data.fen;$('fenMeta').textContent=`sequence ${data.sequence} / boardSession ${data.boardSession} / ${data.timestamp}`;}
+function colorOptions(info){
+ const old=$('colorMode').value, led=info?.capabilities?.led, select=$('colorMode');select.replaceChildren(new Option('Native / default color','native'));
+ if(led?.colorMode==='rgb')select.add(new Option('Custom RGB','rgb'));
+ if(led?.colorMode==='palette')for(const key of Object.keys(led.palette||{}))select.add(new Option(key,`palette:${key}`));
+ if([...select.options].some(o=>o.value===old))select.value=old;$('rgb').hidden=select.value!=='rgb';
+}
+function renderClock(data){
+ clockSnapshot=data||null;
+ if(mainClient?.info)mainClient.info.clock=data;
+ $('clockInfo').textContent=data?JSON.stringify(data,null,2):'Clock capabilities unavailable; update Chessnut Next';
+ $('clockStatus').textContent=!data?'Clock capabilities unavailable':!data.supported?'Unsupported on this device':data.state==='connected'?'Clock connected':`Clock ${data.state}`;
+ $('clockStatus').className='badge'+(data?.state==='connected'?' ok':'');
+ $('clockSide').textContent=`Last side: ${data?.lastButton==='left'?'Left':data?.lastButton==='right'?'Right':'Unknown'}`;
+ syncButtons();
+}
+function resetClock(){
+ clockSnapshot=null;$('clockStatus').textContent='Waiting for device capabilities';$('clockStatus').className='badge';
+ $('clockInfo').textContent='Waiting for hello / clock.info';$('clockSide').textContent='Last side: unknown';
+ $('clockEvent').textContent='Waiting for button subscription; remote switching does not synthesize physical presses';$('clockSubscription').textContent='Not subscribed';
+}
+function updateInfo(client,data){
+ const previous=client.info;client.info=data;
+ if(client!==mainClient)return;
+ if(previous&&(previous.boardSession!==data.boardSession||previous.state!==data.state)){
+  clearPhysical();$('ledState').textContent='Board connection changed; requested LED state cleared';
+ }
+ $('info').textContent=JSON.stringify(data,null,2);$('clientId').textContent=client.clientId||'Waiting for hello';
+ $('controllerId').textContent=data.controllerId?(data.controllerId===client.clientId?`${data.controllerId} (this client)`:data.controllerId):'Idle';
+ $('boardStatus').textContent=`${data.model} / ${data.state}`;$('ledMode').textContent=data.capabilities?.led?.colorMode||'—';colorOptions(data);renderClock(data.clock);
+}
+function syncButtons(){
+ const socket=mainClient?.socket, online=socket?.readyState===WebSocket.OPEN, connecting=socket?.readyState===WebSocket.CONNECTING;
+ document.querySelectorAll('[data-command],[data-online]').forEach(el=>el.disabled=!online||running);
+ document.querySelectorAll('[data-clock-control]').forEach(el=>el.disabled=!online||running||!clockSnapshot?.supported||clockSnapshot.state!=='connected');
+ const move=mainClient?.info?.capabilities?.move, boardConnected=mainClient?.info?.state==='connected';
+ document.querySelectorAll('[data-move-control]').forEach(el=>el.disabled=!online||running||!move?.supported||!boardConnected);
+ $('moveStatus').textContent=!online?'Waiting for device capabilities':!move?'Move control unavailable':!move.supported?'Unsupported on this board':boardConnected?'Move connected':'Move disconnected';
+ $('moveStatus').className='badge'+(online&&move?.supported&&boardConnected?' ok':'');
+ $('connect').disabled=online||connecting||running;$('disconnect').disabled=!(online||connecting);$('url').disabled=online||connecting||running;
+ $('connection').textContent=online?'Connected':connecting?'Connecting':'Disconnected';$('connection').className='badge'+(online?' ok':'');
+}
+function connectionFailureHint(){
+ const local=location.protocol==='file:'?' This is a local file page. Try http://127.0.0.1:8765/ after starting the local HTML server, and check browser local network permissions.':'';
+ return 'WebSocket connection failed. Check the Companion address and browser console for details; browsers do not expose the underlying failure reason to page scripts.'+local;
+}
+class ProtocolClient{
+ constructor(name,onMessage){this.name=name;this.onMessage=onMessage;this.socket=null;this.pending=new Map();this.usedIds=new Set();this.events=[];this.eventSerial=0;this.info=null;this.clientId=null;}
+ async connect(url){
+  const timeout=deadline();this.connectionError=null;let opened=false;
+  log('SYS',{connectingTo:url,pageProtocol:location.protocol},this.name);
+  let socket;
+  try{socket=this.socket=new WebSocket(url);}catch(error){this.connectionError=`${error.name}: ${error.message} ${connectionFailureHint()}`;throw Error(this.connectionError);}
+  return new Promise((resolve,reject)=>{
+   let settled=false;const settle=(error)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve();};
+   const timer=setTimeout(()=>{this.connectionError='Connection timed out. '+connectionFailureHint();settle(Error(this.connectionError));socket.close();},timeout);
+   socket.onopen=()=>{opened=true;log('SYS','WebSocket open',this.name);settle();syncButtons();};
+   socket.onerror=()=>{this.connectionError=connectionFailureHint();log('ERR',this.connectionError,this.name);settle(Error(this.connectionError));};
+   socket.onclose=event=>{
+    settle(Error(`Connection closed ${event.code}`));for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(Error(`Connection closed ${event.code} ${event.reason}`));}this.pending.clear();
+    this.info=null;this.clientId=null;
+    log('SYS',{closeCode:event.code,reason:event.reason,wasClean:event.wasClean},this.name);
+    if(this===mainClient){resetClock();clearPhysical();$('info').textContent='Disconnected';$('clientId').textContent='—';$('controllerId').textContent='—';$('boardStatus').textContent='—';$('ledMode').textContent='—';$('ledState').textContent='Disconnected; LED state unknown';$('subscription').textContent='Not subscribed';const failure=this.connectionError||(!opened&&event.code!==1000?connectionFailureHint():null);notice(failure?`${failure} Close code: ${event.code}`:`Disconnected (${event.code}) ${event.reason}`,Boolean(failure));syncButtons();}
+   };
+   socket.onmessage=event=>{
+    log('RX',event.data,this.name);let message;try{message=JSON.parse(event.data);}catch{log('ERR','Received non-JSON text',this.name);return;}
+    if(!message||typeof message!=='object'||Array.isArray(message)){log('ERR','Received a non-object message',this.name);return;}
+    if(message.event){this.events.push({...message,receivedIndex:++this.eventSerial});if(this.events.length>500)this.events.shift();if(message.event==='hello'){this.clientId=message.data.clientId;updateInfo(this,message.data);}else if(message.event==='board.state'){updateInfo(this,message.data);}else if(message.event==='session.changed'&&this.info){updateInfo(this,{...this.info,controllerId:message.data.controllerId});}}
+    const pending=this.pending.get(message.id);
+    if(pending&&Object.hasOwn(message,'ok')){this.pending.delete(message.id);clearTimeout(pending.timer);if(message.ok&&pending.command==='board.info')updateInfo(this,message.data);}
+    try{this.onMessage?.(message,pending?.command);}catch(error){log('ERR',error.message,this.name);}
+    if(pending&&Object.hasOwn(message,'ok'))pending.resolve(message);
+   };
+  });
+ }
+ sendRaw(text){
+  if(this.socket?.readyState!==WebSocket.OPEN)return Promise.reject(Error('Connect to WebSocket first'));
+  let request;try{request=JSON.parse(text);}catch{}
+  const track=request&&typeof request==='object'&&!Array.isArray(request)&&(typeof request.id==='string'||Number.isInteger(request.id));
+  if(track&&this.usedIds.has(request.id))return Promise.reject(Error('This id was already used on this connection. Generate a new id to avoid mismatching delayed responses'));
+  let promise=Promise.resolve(null), pending;
+  if(track){
+   const timeout=deadline();this.usedIds.add(request.id);
+   promise=new Promise((resolve,reject)=>{pending={command:request.command,resolve,reject,timer:setTimeout(()=>{this.pending.delete(request.id);reject(Error(`Request timed out: ${request.command} (server execution may still complete)`));},timeout)};this.pending.set(request.id,pending);});
+  }
+  try{this.socket.send(text);log('TX',text,this.name);}catch(error){if(pending){clearTimeout(pending.timer);this.pending.delete(request.id);pending.reject(error);}else return Promise.reject(error);}
+  return promise;
+ }
+ request(command,params={}){return this.sendRaw(JSON.stringify({version:1,id:nextId(),command,params}));}
+ close(){if(this.socket&&this.socket.readyState<WebSocket.CLOSING)this.socket.close(1000,'Tester disconnected');}
+}
+function onMainMessage(message,command){
+ if(Object.hasOwn(message,'ok')){
+  $('lastResponse').textContent=JSON.stringify(message,null,2);
+  if(message.ok){
+   if(command==='clock.info'||command==='clock.setActiveSide')renderClock(message.data);
+   if(command==='clock.subscribe'||command==='clock.unsubscribe')$('clockSubscription').textContent=message.data.subscribed?'Buttons subscribed':'Not subscribed';
+   if(command==='board.getFen')setPhysical(message.data);
+   if(command==='board.subscribe'||command==='board.unsubscribe')$('subscription').textContent=message.data.subscribed?'Subscribed':'Not subscribed';
+   if(command?.startsWith('led.'))$('ledState').textContent=JSON.stringify(message.data,null,2);
+   if(command?.startsWith('move.'))$('moveResult').textContent=JSON.stringify(message.data,null,2)+'\nCommand sent only; check physical reports for actual movement.';
+   if(command==='session.release')$('ledState').textContent='Requested Move stop, LED cleanup and release; check error events for hardware cleanup failures';
+   notice(`${command||message.id} succeeded`);
+  }else notice(`${message.error?.code}: ${message.error?.message}`,true);
+ }
+ if(message.event==='clock.state'){if(clockSnapshot?.clockSession!==message.data.clockSession)$('clockEvent').textContent='Clock connection changed; waiting for new button events';renderClock(message.data);}
+ if(message.event==='clock.button'){renderClock({...clockSnapshot,lastButton:message.data.button,clockSession:message.data.clockSession});$('clockEvent').textContent=JSON.stringify(message.data,null,2);}
+ if(message.event==='board.fen')setPhysical(message.data);
+ if(message.event==='error')notice(`Asynchronous error: ${message.data?.code}`,true);
+}
+function handle(action){return async()=>{try{await action();}catch(error){notice(error.message,true);log('ERR',error.message);}};}
+function urlValue(){
+ let value=$('url').value.trim();if(!value)throw Error('Enter the address shown on the Companion, for example 192.168.1.100:8888');
+ if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value))value='ws://'+value;
+ let url;try{url=new URL(value);}catch{throw Error('Invalid address; use IP:port or ws://IP:port/');}
+ if(!['ws:','wss:'].includes(url.protocol))throw Error('Use a ws:// address; the Companion service does not provide an HTTP API or TLS');
+ if(url.username||url.password||url.hash)throw Error('The address must not include a username, password or fragment');
+ if(url.pathname!=='/')throw Error('The service path must be /; remove any other path');
+ if(location.protocol==='https:'&&url.protocol==='ws:')throw Error('This test page uses HTTPS and cannot connect directly to the Companion WebSocket service. Open the tester as a local HTML file or over local HTTP.');
+ $('url').value=url.href;return url.href;
+}
+$('connect').onclick=handle(async()=>{
+ const url=urlValue();deadline();try{localStorage.setItem('chessnut-ws-url',url);}catch{}
+ mainClient=new ProtocolClient('main',onMainMessage);resetClock();clearPhysical();$('ledState').textContent='Unknown; waiting for an LED response';$('lastResponse').textContent='—';$('info').textContent='Waiting for hello';colorOptions(null);
+ const ready=mainClient.connect(url);syncButtons();await ready;notice('Connected; waiting for hello. You can query board info or subscribe to positions.');
+});
+$('disconnect').onclick=()=>{probeClient?.close();mainClient?.close();};
+for(const button of document.querySelectorAll('[data-command]'))button.onclick=handle(()=>mainClient.request(button.dataset.command));
+$('clockLeft').onclick=handle(()=>mainClient.request('clock.setActiveSide',{side:'left'}));
+$('clockRight').onclick=handle(()=>mainClient.request('clock.setActiveSide',{side:'right'}));
+function selectedSquares(){return [...new Set($('squares').value.trim().split(/[\s,，]+/).filter(Boolean))];}
+function renderSelection(){
+ const board=getBoard('ledBoard'),selected=new Set(selectedSquares());
+ board.removeMarkers();
+ for(const square of selected)if(/^[a-h][1-8]$/.test(square))board.addMarker(ChessnutBoard.MARKER_TYPE.square,square);
+ for(const rect of $('ledBoard').querySelectorAll('rect[data-square]')){
+  rect.setAttribute('tabindex','0');rect.setAttribute('role','button');
+  rect.setAttribute('aria-label',`Select LED square ${rect.dataset.square}`);
+  rect.setAttribute('aria-pressed',String(selected.has(rect.dataset.square)));
+ }
+}
+function toggleSquare(square){
+ if(!/^[a-h][1-8]$/.test(square||''))return;
+ const selected=new Set(selectedSquares());selected.has(square)?selected.delete(square):selected.add(square);
+ $('squares').value=[...selected].join(' ');renderSelection();
+}
+getBoard('ledBoard').enableSquareSelect('click',event=>toggleSquare(event.square));
+$('ledBoard').addEventListener('keydown',event=>{
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSquare(event.target.getAttribute('data-square'));}
+});
+// The library redraws its SVG squares on resize; restore keyboard labels afterward.
+const ledResizeObserver=new MutationObserver(records=>{
+ if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&node.matches?.('rect[data-square]'))))renderSelection();
+});
+ledResizeObserver.observe($('ledBoard'),{subtree:true,childList:true});
+$('squares').oninput=renderSelection;$('selectNone').onclick=()=>{$('squares').value='';renderSelection();};$('selectAll').onclick=()=>{$('squares').value=squares().join(' ');renderSelection();};
+$('colorMode').onchange=()=>{$('rgb').hidden=$('colorMode').value!=='rgb';};
+function ledParams(blink){
+ const names=selectedSquares();if(!names.length||names.some(s=>! /^[a-h][1-8]$/.test(s)))throw Error('Select 1–64 LED squares from a1 to h8');
+ const on=$('on').value==='true',mode=$('colorMode').value;
+ if(blink&&!on)throw Error('Select On to blink LEDs');
+ const entries=names.map(square=>{const entry={square,on};if(on&&mode==='rgb')entry.rgb=$('rgb').value.slice(1).match(/../g).map(v=>parseInt(v,16));else if(on&&mode.startsWith('palette:'))entry.color=mode.slice(8);return entry;});
+ const params={squares:entries,replace:$('replace').checked};if(blink){params.intervalMs=Number($('interval').value);if(!Number.isInteger(params.intervalMs)||params.intervalMs<100||params.intervalMs>10000)throw Error('Blink interval must be an integer from 100 to 10000 ms');}return params;
+}
+$('setLed').onclick=handle(()=>mainClient.request('led.set',ledParams(false)));$('blinkLed').onclick=handle(()=>mainClient.request('led.blink',ledParams(true)));
+function moveParams(){const fen=$('moveFen').value.trim();parseFen(fen);if(!/[prnbqkPRNBQK]/.test(fen))throw Error('Target must not be empty; use move.stop to stop');return {fen,strictMode:$('moveStrict').checked,isReverse:$('moveReverse').checked};}
+$('moveSetFen').onclick=handle(()=>mainClient.request('move.setFen',moveParams()));
+$('moveStop').onclick=handle(()=>mainClient.request('move.stop'));
+$('sendRaw').onclick=handle(()=>mainClient.sendRaw($('raw').value));
+$('newRawId').onclick=handle(()=>{const request=JSON.parse($('raw').value);if(!request||typeof request!=='object'||Array.isArray(request))throw Error('Enter a JSON object first');request.id=nextId();$('raw').value=JSON.stringify(request,null,2);});
+$('rawExample').onchange=()=>{
+ const type=$('rawExample').value,request={version:type==='badVersion'?2:1,id:nextId(),command:type==='unknown'?'unknown.command':'board.info',params:{}};
+ $('raw').value=type==='badJson'?'{ broken JSON':JSON.stringify(request,null,2);
+};
+$('clearLog').onclick=()=>{logs.length=0;$('log').replaceChildren();$('logCount').textContent='0 / 500';};
+$('exportLog').onclick=()=>{const blob=new Blob([JSON.stringify(logs,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`chessnut-websocket-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function assert(condition,message){if(!condition)throw Error(message);}
+async function waitFor(predicate){const end=Date.now()+deadline();while(!predicate()){if(Date.now()>end)throw Error('Timed out waiting for a protocol event');await new Promise(resolve=>setTimeout(resolve,25));}}
+async function runTests(){
+ const client=mainClient;assert(client?.socket.readyState===WebSocket.OPEN,'Connect first');running=true;syncButtons();$('testResults').replaceChildren();let passed=0,failed=0,skipped=0,claimed=false,hasSnapshot=false,originalClockSide=null,clockTouched=false;
+ const report=(kind,label,detail='')=>{const li=document.createElement('li');li.className=kind;li.textContent=`${{pass:'PASS',fail:'FAIL',skip:'SKIP'}[kind]}  ${label}${detail?' — '+detail:''}`;$('testResults').append(li);if(kind==='pass')passed++;if(kind==='fail')failed++;if(kind==='skip')skipped++;$('testSummary').textContent=`${passed} passed / ${failed} failed / ${skipped} skipped`;};
+ async function check(label,action){try{const result=await action();report('pass',label);return result;}catch(error){report('fail',label,error.message);throw error;}}
+ async function ok(command,params={}){const response=await client.request(command,params);assert(response?.ok===true,`${response?.error?.code}: ${response?.error?.message}`);return response.data;}
+ async function rejects(command,params,code){const response=await client.request(command,params);assert(response?.ok===false&&response.error?.code===code,`Expected ${code}, received ${JSON.stringify(response)}`);}
+ try{
+  const info=await check('board.info + hello',async()=>{const data=await ok('board.info');await waitFor(()=>client.clientId);assert(data.protocolVersion===1,'Protocol version is not 1');assert(data.capabilities?.readFen===true,'Missing required capabilities');return data;});
+  if(info.controllerId){report('skip','Remaining tests',`Control is held by ${info.controllerId}; release it before testing`);return;}
+  originalClockSide=info.clock?.lastButton;
+  await check('session.claim + session.changed',async()=>{const count=client.eventSerial;claimed=true;const data=await ok('session.claim');assert(data.controllerId===client.clientId,'Controller mismatch');await waitFor(()=>client.events.filter(e=>e.receivedIndex>count).some(e=>e.event==='session.changed'&&e.data.controllerId===client.clientId));});
+  await check('Second client: can query, cannot claim or write',async()=>{
+   probeClient=new ProtocolClient('probe');await probeClient.connect(client.socket.url);const read=await probeClient.request('board.info');assert(read.ok,'Second client query failed');
+   for(const [cmd,params,code] of [['session.claim',{},'controller_busy'],['session.release',{},'not_controller']]){const result=await probeClient.request(cmd,params);assert(result.ok===false&&result.error?.code===code,`${cmd} should return ${code}`);}
+   if(info.clock?.supported&&info.clock.state==='connected'){const result=await probeClient.request('clock.setActiveSide',{side:'right'});assert(result.ok===false&&result.error?.code==='controller_busy','Clock must share exclusive ownership');}
+   if(info.capabilities?.move?.supported&&info.state==='connected')for(const cmd of ['move.setFen','move.stop']){const result=await probeClient.request(cmd,cmd==='move.setFen'?{fen:START}:{});assert(result.ok===false&&result.error?.code==='controller_busy','Move must share exclusive ownership');}
+   probeClient.close();probeClient=null;
+  });
+  if(info.capabilities?.clock){
+   const status=await check('clock.info',async()=>{const data=await ok('clock.info');assert(typeof data.supported==='boolean'&&Number.isInteger(data.clockSession),'Missing clock state fields');return data;});
+   if(status.supported){
+    await check('clock.subscribe + clock.state',async()=>{const mark=client.eventSerial;assert((await ok('clock.subscribe')).subscribed===true,'Subscription failed');await waitFor(()=>client.events.some(e=>e.receivedIndex>mark&&e.event==='clock.state'));});
+    await check('clock.setActiveSide invalid parameters',()=>rejects('clock.setActiveSide',{side:'white'},'invalid_params'));
+    if(status.state==='connected'){
+     for(const side of ['right','left'])await check(`clock.setActiveSide ${side}`,async()=>{clockTouched=true;const mark=client.eventSerial;const data=await ok('clock.setActiveSide',{side});assert(data.confirmed===true&&data.lastButton===side,'Clock side not confirmed');await waitFor(()=>client.events.some(e=>e.receivedIndex>mark&&e.event==='clock.state'&&e.data.lastButton===side));});
+    }else{await check('clock.setActiveSide disconnected response',()=>rejects('clock.setActiveSide',{side:'right'},'clock_disconnected'));report('skip','Clock side switching','Clock hardware disconnected');}
+    await check('clock.unsubscribe',async()=>assert((await ok('clock.unsubscribe')).subscribed===false,'Unsubscribe failed'));
+    report('skip','Physical clock.button','Subscribe manually, then alternate physical button presses');
+   }else{await check('Unsupported clock returns unsupported',()=>rejects('clock.setActiveSide',{side:'left'},'unsupported'));report('skip','Clock button subscription and side switching','This device does not support a clock');}
+  }else report('skip','Clock protocol extension','This service version does not advertise clock capabilities');
+  if(info.state==='connected')await check('board.getFen',async()=>{const response=await client.request('board.getFen');if(response.ok){hasSnapshot=true;parseFen(response.data.fen);assert(Number.isInteger(response.data.sequence)&&Number.isInteger(response.data.boardSession)&&Number.isFinite(Date.parse(response.data.timestamp)),'Incomplete FEN metadata');}else if(response.error?.code==='fen_unavailable'){report('skip','Physical FEN content','Connected; no position reported yet');}else throw Error(JSON.stringify(response));});
+  else {await check('board.getFen disconnected response',()=>rejects('board.getFen',{},'board_disconnected'));report('skip','Physical FEN content','No board connected');}
+  const snapshotMark=client.eventSerial;
+  await check('board.subscribe',async()=>{const data=await ok('board.subscribe');assert(data.subscribed===true,'subscribed must be true');});
+  if(hasSnapshot)await check('board.fen snapshot event',async()=>{await waitFor(()=>client.events.some(e=>e.receivedIndex>snapshotMark&&e.event==='board.fen'));parseFen(client.events.find(e=>e.receivedIndex>snapshotMark&&e.event==='board.fen').data.fen);});
+  else report('skip','board.fen snapshot event','No physical report yet; subscribe manually and move pieces to verify');
+  await check('board.unsubscribe',async()=>assert((await ok('board.unsubscribe')).subscribed===false,'subscribed must be false'));
+  await check('unknown_command',()=>rejects('test.unknown',{},'unknown_command'));
+  await check('invalid_request',async()=>{const response=await client.sendRaw(JSON.stringify({version:2,id:nextId(),command:'board.info'}));assert(response?.error?.code==='invalid_request','Unexpected error code');});
+  await check('invalid_json',async()=>{
+   // No id can correlate malformed JSON; listen for its independent response.
+   const socket=client.socket;
+   await new Promise((resolve,reject)=>{const listener=event=>{let m;try{m=JSON.parse(event.data);}catch{return;}if(m.id===null&&m.error?.code==='invalid_json'){cleanup();resolve();}};const timer=setTimeout(()=>{cleanup();reject(Error('No invalid_json response received'));},deadline());function cleanup(){clearTimeout(timer);socket.removeEventListener('message',listener);}socket.addEventListener('message',listener);client.sendRaw('{invalid json').catch(error=>{cleanup();reject(error);});});
+  });
+  if(info.state==='connected'&&info.capabilities.led.supported){
+   await check('led.set (default color)',async()=>{const d=await ok('led.set',{squares:[{square:'e2'},{square:'e4'}],replace:true});assert(Object.keys(d.squares).length===2&&Number.isInteger(d.squares.e2)&&Number.isInteger(d.squares.e4)&&d.blinking===false,'Incorrect requested LED state');});
+   await check('led.set (turn off one square, retain others)',async()=>{const d=await ok('led.set',{squares:[{square:'e2',on:false}]});assert(!Object.hasOwn(d.squares,'e2')&&Object.hasOwn(d.squares,'e4'),'Incorrect LED patch behavior');});
+   const cap=info.capabilities.led;
+   if(cap.colorMode==='rgb'||cap.colorMode==='palette')await check('led.set (supported color)',async()=>{const entry=cap.colorMode==='rgb'?{square:'e4',rgb:[255,0,0]}:{square:'e4',color:Object.keys(cap.palette)[0]};const expected=entry.rgb?0xff0000:cap.palette[entry.color];const d=await ok('led.set',{squares:[entry],replace:true});assert(d.squares.e4===expected,'Incorrect RGB response value');});
+   else report('skip','Color LEDs','This connection supports monochrome only');
+   await check('invalid_params',()=>rejects('led.set',{squares:[{square:'z9'}]},'invalid_params'));
+   await check('unsupported_color',()=>rejects('led.set',{squares:[{square:'e4',color:'__unknown_color__'}]},'unsupported_color'));
+   await check('led.blink',async()=>{const d=await ok('led.blink',{squares:[{square:'e4'}],replace:true,intervalMs:500});assert(d.blinking===true,'blinking must be true');await new Promise(resolve=>setTimeout(resolve,1200));});
+   await check('led.stopBlink',async()=>{const d=await ok('led.stopBlink');assert(d.blinking===false&&Object.hasOwn(d.squares,'e4'),'Stopping blinking must preserve steady LEDs');});
+   await check('led.clear',async()=>{const d=await ok('led.clear');assert(d.blinking===false&&Object.keys(d.squares).length===0,'LED state not cleared');});
+  }else report('skip','led.set / led.blink / led.stopBlink / led.clear',info.state!=='connected'?'Board disconnected':'This connection has no LED capability');
+  if(info.capabilities?.move?.supported&&info.state==='connected'){
+   await check('move.setFen invalid target',()=>rejects('move.setFen',{fen:EMPTY},'invalid_fen'));
+   await check('move.setFen invalid options',()=>rejects('move.setFen',{fen:START,isReverse:'true'},'invalid_params'));
+   if($('testMove').checked){
+    await check('move.setFen (send target above; do not wait for completion)',async()=>{const params=moveParams(),data=await ok('move.setFen',params);assert(data.accepted===true&&data.fen===params.fen&&data.isReverse===params.isReverse&&data.strictMode===params.strictMode,'Incorrect target response');});
+    await check('move.stop',async()=>{assert((await ok('move.stop')).accepted===true,'Stop command was not sent successfully');});
+   }else report('skip','Move physical motion / stop','Physical control tests not selected; verify manually in the Move panel');
+  }else if(info.capabilities?.move&&!info.capabilities.move.supported){
+   for(const cmd of ['move.setFen','move.stop'])await check(`${cmd} unsupported`,()=>rejects(cmd,{fen:START},'unsupported'));
+  }else report('skip','Move physical motion / stop',info.state!=='connected'?'Board disconnected':'Service does not advertise Move capabilities');
+ }catch(error){log('ERR',`Tests aborted: ${error.message}`);}finally{
+  probeClient?.close();probeClient=null;
+  if(clockTouched&&['left','right'].includes(originalClockSide)&&client.socket.readyState===WebSocket.OPEN){try{await check('Restore original clock side',async()=>{const data=await ok('clock.setActiveSide',{side:originalClockSide});assert(data.confirmed===true&&data.lastButton===originalClockSide,'Original side not confirmed');});}catch(error){log('ERR',`Failed to restore clock side: ${error.message}`);}}
+  if(claimed&&client.socket.readyState===WebSocket.OPEN){try{await check('session.release + session.changed (cleanup)',async()=>{const count=client.eventSerial;await ok('session.release');await waitFor(()=>client.events.filter(e=>e.receivedIndex>count).some(e=>e.event==='session.changed'&&e.data.controllerId===null));});}catch(error){client.close();log('ERR',`Cleanup failed; disconnecting client to trigger server release: ${error.message}`);}}
+  running=false;syncButtons();notice(`Protocol tests finished: ${passed} passed, ${failed} failed, ${skipped} skipped. Verify hardware behavior and page exit manually.`,failed>0);
+ }
+}
+$('runTests').onclick=handle(runTests);
+window.addEventListener('pagehide',()=>{probeClient?.close();mainClient?.close();});
+try{const saved=localStorage.getItem('chessnut-ws-url');if(saved)$('url').value=saved;}catch{}
+drawBoard('physicalBoard');renderSelection();syncButtons();
+</script>
+</body>
+</html>
